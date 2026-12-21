@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BoltBall">
-<meta name="description" content="BoltBall : die and retry à une touche. 100 niveaux, mode Endless, 100 skins à débloquer.">
+<meta name="description" content="BoltBall: one-tap die and retry. 100 levels, Endless mode, daily run and 100 skins to unlock.">
 <title>BoltBall</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff3333'/%3E%3Cpath d='M36 8 18 36h12l-4 20 20-30H34z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
@@ -123,6 +123,13 @@ input[type=range]{accent-color:var(--red);width:150px}
 .toast.mini canvas{width:26px;height:26px}
 .toast.mini .k,.toast.mini .d{display:none}
 .toast.mini .t{font-size:.68rem;color:var(--gold)}
+.namebox{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--red);border-radius:14px;padding:12px;width:min(520px,100%)}
+.namebox input[type=text]{width:min(220px,60vw);padding:9px 12px;font-size:.85rem}
+.cc .try{margin-top:6px;font:900 .6rem "Arial Black",Arial,sans-serif;padding:5px 9px;border-radius:8px;border:none;background:linear-gradient(180deg,#ffb020,#e06a00);color:#fff;cursor:pointer}
+.cc.trial{border-color:#ffb020}
+#hBolt{color:var(--gold);font-size:.78rem}
+#hSub,#hName{white-space:nowrap}
+.hr span{white-space:nowrap}
 
 </style>
 </head>
@@ -134,42 +141,34 @@ input[type=range]{accent-color:var(--red);width:150px}
 <div id="hud" class="off">
   <div class="hl"><span id="hName">1-1</span><span id="hSub"></span></div>
   <div class="hc"><div id="prog"><i id="progF"></i><b id="progB"></b></div><span id="hPct">0 %</span></div>
-  <div class="hr"><span id="hDeaths">0</span><button id="pbtn" aria-label="Pause">II</button></div>
+  <div class="hr"><span id="hBolt"></span><span id="hDeaths">0</span><button id="pbtn" aria-label="Pause">II</button></div>
 </div>
 <div id="rot" class="off"></div>
 <div id="banner" class="off"><div class="t"></div><div class="s"></div></div>
 <div id="toasts"></div>
 
 <div class="ui">
-<!-- PSEUDO -->
-<section class="scr off" id="s-name">
-  <div class="logo"><span>BOLT</span>BALL</div>
-  <p class="tag">DIE · RETRY · DOMINATE</p>
-  <input type="text" id="inp" placeholder="TON PSEUDO" maxlength="12" autocomplete="off" spellcheck="false">
-  <button class="btn red big" id="bName">JOUER</button>
-</section>
-
 <!-- ACCUEIL -->
 <section class="scr off" id="s-home">
   <div class="logo" id="logo"><span>BOLT</span>BALL</div>
   <p class="tag" id="hello"></p>
   <canvas id="homeSkin" width="120" height="120"></canvas>
   <div class="menu">
-    <button class="btn red big" data-go="cont" id="bCont">CONTINUER<small id="mCont"></small></button>
-    <button class="btn drk big" data-go="story">CHAPITRES<small id="mStory"></small></button>
-    <button class="btn red big" data-go="endless">ENDLESS<small id="mEnd"></small></button>
-    <button class="btn alt big" data-go="daily">DÉFI DU JOUR<small id="mDaily"></small></button>
+    <button class="btn red big" data-go="cont" id="bCont">PLAY<small id="mCont"></small></button>
+    <button class="btn drk big" data-go="story" data-t="chapters">CHAPTERS<small id="mStory"></small></button>
+    <button class="btn red big" data-go="endless" data-t="endless">ENDLESS<small id="mEnd"></small></button>
+    <button class="btn alt big" data-go="daily" data-t="daily">DAILY RUN<small id="mDaily"></small></button>
     <div class="row">
-      <button class="btn drk" data-go="coll">SKINS <small id="mColl"></small></button>
-      <button class="btn drk" data-go="lb">CLASSEMENT</button>
-      <button class="btn drk" data-go="set">RÉGLAGES</button>
+      <button class="btn drk" data-go="coll" data-t="skins">SKINS <small id="mColl"></small></button>
+      <button class="btn drk" data-go="lb" data-t="ranking">LEADERBOARD</button>
+      <button class="btn drk" data-go="set" data-t="settings">SETTINGS</button>
     </div>
   </div>
 </section>
 
 <!-- HISTOIRE -->
 <section class="scr off" id="s-story">
-  <div class="top"><button class="btn drk sm" data-go="home">RETOUR</button><h2>HISTOIRE</h2><span class="pill" id="stStars"></span></div>
+  <div class="top"><button class="btn drk sm" data-go="home" data-t="back">BACK</button><h2 data-t="story">STORY</h2><span class="pill" id="stStars"></span></div>
   <div id="chTabs"></div>
   <h3 id="chName"></h3>
   <div id="lvGrid"></div>
@@ -178,78 +177,48 @@ input[type=range]{accent-color:var(--red);width:150px}
 
 <!-- SKINS & EXPLOITS -->
 <section class="scr off" id="s-coll">
-  <div class="top"><button class="btn drk sm" data-go="home">RETOUR</button><h2>SKINS</h2><span class="pill" id="collCount"></span></div>
-  <div class="tabs" id="collTabs"><button data-f="all" class="on">TOUS</button><button data-f="got">DÉBLOQUÉS</button><button data-f="todo">À FAIRE</button></div>
+  <div class="top"><button class="btn drk sm" data-go="home" data-t="back">BACK</button><h2 data-t="skins">SKINS</h2><span class="pill" id="collCount"></span></div>
+  <div class="tabs" id="collTabs"><button data-f="all" class="on" data-t="all">ALL</button><button data-f="got" data-t="unlocked">UNLOCKED</button><button data-f="todo" data-t="todo">TO DO</button></div>
   <div id="collGrid"></div>
 </section>
 
 <!-- CLASSEMENT -->
 <section class="scr off" id="s-lb">
-  <div class="top"><button class="btn drk sm" data-go="home">RETOUR</button><h2>CLASSEMENT</h2><span></span></div>
-  <div class="tabs" id="lbTabs"><button data-m="endless" class="on">ENDLESS</button><button data-m="daily">DÉFI DU JOUR</button><button data-m="story">HISTOIRE</button></div>
+  <div class="top"><button class="btn drk sm" data-go="home" data-t="back">BACK</button><h2 data-t="ranking">LEADERBOARD</h2><span></span></div>
+  <div class="namebox off" id="lbName">
+    <p class="hint" data-t="nameAsk"></p>
+    <div class="row"><input type="text" id="inp" data-tp="namePh" maxlength="12" autocomplete="off" spellcheck="false"><button class="btn red sm" id="bName" data-t="ok">OK</button></div>
+  </div>
+  <div class="tabs" id="lbTabs"><button data-m="endless" class="on" data-t="endless">ENDLESS</button><button data-m="daily" data-t="daily">DAILY RUN</button><button data-m="story" data-t="story">STORY</button></div>
   <p class="hint" id="lbInfo"></p>
   <div id="lbList"></div>
 </section>
 
 <!-- RÉGLAGES -->
 <section class="scr off" id="s-set">
-  <div class="top"><button class="btn drk sm" data-go="home">RETOUR</button><h2>RÉGLAGES</h2><span></span></div>
+  <div class="top"><button class="btn drk sm" data-go="home" data-t="back">BACK</button><h2 data-t="settings">SETTINGS</h2><span></span></div>
   <div class="set">
-    <label>Pseudo<input type="text" id="setName" maxlength="12" spellcheck="false"></label>
-    <label>Musique<button class="tog" data-s="music"></button></label>
-    <label>Effets sonores<button class="tog" data-s="sfx"></button></label>
-    <label>Volume<input type="range" id="setVol" min="0" max="1" step=".05"></label>
-    <label>Flash à la mort<button class="tog" data-s="flash"></button></label>
-    <label>Tremblement d’écran<button class="tog" data-s="shake"></button></label>
-    <p class="hint">Saut : tap, clic, Espace ou ↑ · Maintenir = saut plus haut · R = recommencer · Échap = pause</p>
-    <button class="btn drk sm" id="bReset">EFFACER MA PROGRESSION</button>
+    <label><span data-t="sName">Name</span><input type="text" id="setName" maxlength="12" spellcheck="false"></label>
+    <label><span data-t="sLang">Language</span><button class="tog on" id="setLang">EN</button></label>
+    <label><span data-t="sMusic">Music</span><button class="tog" data-s="music"></button></label>
+    <label><span data-t="sSfx">Sound effects</span><button class="tog" data-s="sfx"></button></label>
+    <label><span data-t="sVol">Volume</span><input type="range" id="setVol" min="0" max="1" step=".05"></label>
+    <label><span data-t="sFlash">Death flash</span><button class="tog" data-s="flash"></button></label>
+    <label><span data-t="sShake">Screen shake</span><button class="tog" data-s="shake"></button></label>
+    <p class="hint" data-t="controls"></p>
+    <button class="btn drk sm" id="bReset" data-t="reset">RESET MY PROGRESS</button>
   </div>
 </section>
 
 <!-- PAUSE -->
 <section class="scr off dim" id="s-pause">
-  <h2 class="big">PAUSE</h2>
+  <h2 class="big" data-t="pause">PAUSE</h2>
   <div class="menu">
-    <button class="btn red big" id="bResume">REPRENDRE</button>
-    <button class="btn drk" id="bRestart">RECOMMENCER</button>
+    <button class="btn red big" id="bResume" data-t="resume">RESUME</button>
+    <button class="btn drk" id="bRestart" data-t="restart">RESTART</button>
     <button class="btn drk" id="bPractice"></button>
     <div class="row"><button class="btn drk sm tog2" data-s="music"></button><button class="btn drk sm tog2" data-s="sfx"></button></div>
-    <div class="row"><button class="btn drk sm" id="bShare3">PARTAGER</button><button class="btn drk sm" id="bQuit">MENU</button></div>
-  </div>
-</section>
-
-<!-- FIN DE NIVEAU -->
-<section class="scr off clear" id="s-done">
-  <div class="card">
-    <div id="dStars"></div>
-    <div id="dTitle"></div>
-    <div class="bigv" id="dDeaths"></div>
-    <div class="sub" id="dSub"></div>
-    <div class="row">
-      <button class="btn red" id="bNext">SUIVANT</button>
-      <button class="btn drk" id="bRetry">REJOUER</button>
-    </div>
-    <div class="row">
-      <button class="btn drk sm" id="bShare1">PARTAGER</button>
-      <button class="btn drk sm" id="bMenu1">MENU</button>
-    </div>
-    <p class="hint" id="dReplay">Replay de tous tes essais</p>
-  </div>
-</section>
-
-<!-- FIN DE COURSE ENDLESS -->
-<section class="scr off clear" id="s-over">
-  <div class="card">
-    <div id="oTitle">ENDLESS</div>
-    <div class="bigv" id="oDist"></div>
-    <div class="sub" id="oSub"></div>
-    <div class="sub" id="oRank"></div>
-    <div class="row">
-      <button class="btn red" id="bAgain">REJOUER</button>
-      <button class="btn drk sm" id="bShare2">PARTAGER</button>
-    </div>
-    <button class="btn drk sm" id="bMenu2">MENU</button>
-    <p class="hint">Espace ou tap pour relancer</p>
+    <div class="row"><button class="btn drk sm" id="bShare3" data-t="share">SHARE</button><button class="btn drk sm" id="bQuit" data-t="menu">MENU</button></div>
   </div>
 </section>
 </div>
@@ -492,12 +461,12 @@ function genStory(i, fix) {
   let phase2 = false;
   let x = c.q(c.B * 4), last = null, first = true;
   const fresh = Object.keys(NEWSIGN).find(t => UNLOCK[t] === i);
-  if (i === 0) L.obs.push({ t: 'sign', x: 60, txt: 'TAPE OU ESPACE : SAUT' });
-  if (i === 1) L.obs.push({ t: 'sign', x: 60, txt: 'MAINTIENS : SAUT PLUS HAUT' });
-  if (i === 2) L.obs.push({ t: 'sign', x: 60, txt: 'RE-TAPE EN L’AIR : DOUBLE SAUT' });
+  if (i === 0) L.obs.push({ t: 'sign', x: 60, key: 'tap', txt: 'TAPE OU ESPACE : SAUT' });
+  if (i === 1) L.obs.push({ t: 'sign', x: 60, key: 'hold', txt: 'MAINTIENS : SAUT PLUS HAUT' });
+  if (i === 2) L.obs.push({ t: 'sign', x: 60, key: 'double', txt: 'RE-TAPE EN L’AIR : DOUBLE SAUT' });
   while (x < len - c.B * 4) {
     let type = first && fresh ? fresh : pickChunk(rng, p.lvlEq, last, p.comboW);
-    if (first && fresh) L.obs.push({ t: 'sign', x: Math.round(x - c.B * 2.5), txt: NEWSIGN[fresh] });
+    if (first && fresh) L.obs.push({ t: 'sign', x: Math.round(x - c.B * 2.5), key: fresh, txt: NEWSIGN[fresh] });
     const res = CH[type](x, c);
     if (res.end > len - c.B * 2) break;
     L.obs.push(...res.obs); if (res.gaps) L.gaps.push(...res.gaps);
@@ -674,6 +643,7 @@ const Snd = (() => {
   const cache = new Map();       // clé -> { pr, buf }
   const BARS = 16, MUS_VOL = .55;
   const S = { music: true, sfx: true, vol: .8 };
+  let muted = false;
 
   function mkNoise(c) {
     const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0);
@@ -684,7 +654,7 @@ const Snd = (() => {
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
       ac = new AC();
-      master = ac.createGain(); master.gain.value = S.vol; master.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = muted ? 0 : S.vol; master.connect(ac.destination);
       mus = ac.createGain(); mus.gain.value = MUS_VOL; mus.connect(master);
       sfx = ac.createGain(); sfx.gain.value = .9; sfx.connect(master);
       noise = mkNoise(ac); A = ac; NZ = noise;
@@ -815,7 +785,9 @@ const Snd = (() => {
   return {
     S,
     unlock() { ctx(); },
-    setVol(v) { S.vol = v; if (master) master.gain.value = v; },
+    setVol(v) { S.vol = v; if (master && !muted) master.gain.value = v; },
+    // coupe tout le son (pendant une pub du portail)
+    mute(m) { muted = !!m; if (master) master.gain.value = muted ? 0 : S.vol; },
     // Prépare la boucle d'un niveau à l'avance (pendant l'écran de fin du précédent)
     prepare(seed, bpm, world, boss) { if (S.music && ac) entry(seed, bpm, world, boss); },
     start(seed, bpm, world, boss, offsetSec = 0) {
@@ -1337,7 +1309,7 @@ const Save = {
     return {
       v: 2, name: '', pid: 'p' + Math.random().toString(36).slice(2) + Date.now().toString(36),
       skin: 'base', ach: {}, lv: {}, fl: {},
-      set: { music: true, sfx: true, vol: .8, flash: true, shake: true },
+      set: { music: true, sfx: true, vol: .8, flash: true, shake: true, lang: '' },
       st: { deaths: 0, dt: {}, jumps: 0, djumps: 0, orbs: 0, pads: 0, restarts: 0, pauses: 0, skinChanges: 0, playSec: 0,
         days: [], dailyDays: [], endRuns: 0, endDist: 0, endBest: 0, dailyBestEver: 0, daily: {}, shares: 0, practiceDone: 0, fastDeaths: 0 },
     };
@@ -1394,6 +1366,196 @@ const LB = {
 };
 
 // ════════════════════════════════════════════════════════════════
+//  LANGUES : anglais par défaut, français si l'appareil est en français,
+//  réglable dans les réglages. T('clé', a, b) remplace {0}, {1}…
+// ════════════════════════════════════════════════════════════════
+let LANG = 'en';
+function detectLang() {
+  try { const l = (navigator.languages && navigator.languages[0]) || navigator.language || ''; return /^fr/i.test(l) ? 'fr' : 'en'; } catch (e) { return 'en'; }
+}
+
+const STR = {
+  // accueil
+  play: ['PLAY', 'JOUER'], cont: ['CONTINUE', 'CONTINUER'], storyDone: ['STORY COMPLETE', 'HISTOIRE TERMINÉE'],
+  replayFor: ['replay for stars and bolts', 'rejouer pour les étoiles et les éclairs'],
+  chapters: ['CHAPTERS', 'CHAPITRES'], endless: ['ENDLESS', 'ENDLESS'], daily: ['DAILY RUN', 'DÉFI DU JOUR'],
+  skins: ['SKINS', 'SKINS'], ranking: ['LEADERBOARD', 'CLASSEMENT'], settings: ['SETTINGS', 'RÉGLAGES'],
+  tagline: ['DIE · RETRY · DOMINATE', 'DIE · RETRY · DOMINATE'], hello: ['HI {0}', 'SALUT {0}'],
+  endRec: ['best {0} m', 'record {0} m'], endNew: ['infinite run', 'course infinie'],
+  dailyToday: ['today: {0} m · {1} tries', 'aujourd’hui : {0} m · {1} essais'], dailyToday1: ['today: {0} m · 1 try', 'aujourd’hui : {0} m · 1 essai'],
+  dailyNew: ['same track for everyone, every day', 'même parcours pour tous, chaque jour'],
+  level: ['LEVEL {0}', 'NIVEAU {0}'], boss: ['BOSS · {0}', 'BOSS · {0}'], recPct: ['best {0} %', 'record {0} %'],
+  // histoire
+  story: ['STORY', 'HISTOIRE'], back: ['BACK', 'RETOUR'], chapter: ['CHAPTER {0} · {1}', 'CHAPITRE {0} · {1}'],
+  noDeath: ['no death', 'sans mort'], deathsN: ['{0} deaths', '{0} morts'], death1: ['1 death', '1 mort'],
+  isNew: ['new', 'nouveau'], locked: ['locked', 'verrouillé'],
+  starsHint: ['★ cleared · ★★ 5 deaths max · ★★★ no death · ⚡ 3 bolts per level, kept when you finish', '★ fini · ★★ 5 morts max · ★★★ sans mort · ⚡ 3 éclairs par niveau, gardés si tu finis'],
+  // jeu
+  attempt: ['ATTEMPT {0}', 'ESSAI {0}'], practice: ['PRACTICE', 'ENTRAÎNEMENT'], record: ['BEST', 'RECORD'], recordM: ['BEST {0} m', 'RECORD {0} m'],
+  phase2: ['PHASE 2', 'PHASE 2'], faster: ['SPEEDING UP', 'ÇA ACCÉLÈRE'], tapToJump: ['TAP TO JUMP', 'TAPE POUR SAUTER'],
+  recBeaten: ['BEST BEATEN', 'RECORD BATTU'], newBestPct: ['NEW BEST {0} %', 'NOUVEAU RECORD {0} %'], newBest: ['NEW BEST!', 'NOUVEAU RECORD !'],
+  stuck: ['Stuck? Practice mode is in the pause menu', 'Bloqué ? Mode entraînement dans le menu pause'],
+  practiceOk: ['PRACTICE CLEARED · NOW FOR REAL', 'ENTRAÎNEMENT RÉUSSI · MAINTENANT EN VRAI'],
+  noDeathUp: ['NO DEATH', 'SANS MORT'], deathsUp: ['{0} DEATHS', '{0} MORTS'], death1Up: ['1 DEATH', '1 MORT'], recUp: ['NEW BEST', 'RECORD'],
+  congrats: ['CONGRATULATIONS', 'FÉLICITATIONS'], all100: ['ALL 100 LEVELS CLEARED', 'LES 100 NIVEAUX SONT TERMINÉS'],
+  worldRank: ['World rank: #{0}', 'Classement mondial : {0}e'],
+  // pause
+  pause: ['PAUSE', 'PAUSE'], resume: ['RESUME', 'REPRENDRE'], restart: ['RESTART', 'RECOMMENCER'],
+  practiceOn: ['PRACTICE MODE', 'MODE ENTRAÎNEMENT'], practiceOff: ['LEAVE PRACTICE', 'QUITTER L’ENTRAÎNEMENT'],
+  share: ['SHARE', 'PARTAGER'], menu: ['MENU', 'MENU'], musicTog: ['MUSIC ', 'MUSIQUE '], sfxTog: ['SOUNDS ', 'SONS '], on: ['ON', 'ON'], off: ['OFF', 'OFF'],
+  // skins
+  all: ['ALL', 'TOUS'], unlocked: ['UNLOCKED', 'DÉBLOQUÉS'], todo: ['TO DO', 'À FAIRE'], starter: ['Starter skin', 'Skin de départ'],
+  secret: ['Secret achievement', 'Exploit secret'], achUnlocked: ['ACHIEVEMENT · SKIN UNLOCKED', 'EXPLOIT · SKIN DÉBLOQUÉ'],
+  tryAd: ['▶ TRY', '▶ ESSAYER'], trying: ['TRYING', 'À L’ESSAI'], trialOn: ['Skin on trial until you close the game', 'Skin à l’essai jusqu’à la fermeture du jeu'],
+  adFail: ['No video available right now', 'Pas de vidéo disponible pour le moment'],
+  // classement
+  lbStory: ['Rank: levels cleared, then fewest deaths (best try per level).', 'Rang : niveaux terminés, puis le moins de morts (meilleur essai par niveau).'],
+  lbDaily: ['Daily run {0}: same track for everyone.', 'Défi du {0} : même parcours pour tout le monde.'],
+  lbEndless: ['Longest distance in one run.', 'Plus longue distance en une course.'],
+  lbOffline: [' World leaderboard not active yet: your scores only.', ' Classement mondial pas encore activé : tes scores seulement.'],
+  lbLoading: [' Loading…', ' Chargement…'], lbError: [' Connection failed.', ' Connexion impossible.'], lbEmpty: [' Nobody yet: your turn.', ' Personne encore : à toi de jouer.'],
+  lvls: ['{0} lvl', '{0} niv.'], tries: ['{0} tries', '{0} essais'], runs: ['{0} runs', '{0} parties'], deathsLb: ['{0} deaths', '{0} morts'],
+  you: ['YOU', 'TOI'],
+  nameAsk: ['Pick a name to appear on the leaderboard', 'Choisis un pseudo pour apparaître au classement'],
+  namePh: ['YOUR NAME', 'TON PSEUDO'], ok: ['OK', 'OK'], nameNeeded: ['NAME REQUIRED', 'PSEUDO REQUIS'],
+  recNoName: ['New best! Pick a name in Leaderboard to rank worldwide', 'Nouveau record ! Choisis un pseudo dans Classement pour être classé'],
+  // réglages
+  sName: ['Name', 'Pseudo'], sMusic: ['Music', 'Musique'], sSfx: ['Sound effects', 'Effets sonores'], sVol: ['Volume', 'Volume'],
+  sFlash: ['Death flash', 'Flash à la mort'], sShake: ['Screen shake', 'Tremblement d’écran'], sLang: ['Language', 'Langue'],
+  controls: ['Jump: tap, click, Space or ↑ · Hold = higher jump · R = restart · Esc = pause', 'Saut : tap, clic, Espace ou ↑ · Maintenir = saut plus haut · R = recommencer · Échap = pause'],
+  reset: ['RESET MY PROGRESS', 'EFFACER MA PROGRESSION'], resetSure: ['SURE? TAP AGAIN', 'SÛR ? TAPE ENCORE'], resetDone: ['Progress erased', 'Progression effacée'],
+  copied: ['Copied to clipboard', 'Copié dans le presse-papier'],
+  // partage
+  shareLvl: ['⚡ BoltBall: I’m at {0}. Can you beat me?', '⚡ BoltBall : je suis au {0}. Tu fais mieux ?'],
+  shareEnd: ['⚡ BoltBall: {0} m in Endless. Beat that!', '⚡ BoltBall : record {0} m en Endless. Bats-moi !'],
+  shareDaily: ['⚡ BoltBall: {0} m on today’s daily run. Beat that!', '⚡ BoltBall : {0} m au défi du jour. Bats-moi !'],
+};
+function T(k, ...a) {
+  const e = STR[k]; if (!e) return k;
+  let s = e[LANG === 'fr' ? 1 : 0];
+  for (let i = 0; i < a.length; i++) s = s.split('{' + i + '}').join(a[i]);
+  return s;
+}
+
+// Mondes, boss et panneaux (les noms français restent dans core.js, utilisés par le solveur)
+const WORLD_EN = ['AWAKENING', 'WIRES', 'THE SAWMILL', 'ABYSS', 'RED DESERT', 'THE FACTORY', 'AURORA', 'THE VOID', 'INFERNO', 'HEART OF THE BOLT'];
+const BOSS_EN = ['THE WARDEN', 'THE KNOT', 'THE GREAT BLADE', 'LEVIATHAN', 'THE MIRAGE', 'THE PRESS', 'THE VEIL', 'THE ABSENCE', 'THE BLAZE', 'THE BOLT'];
+const worldName = w => LANG === 'fr' ? WORLDS[w].n : WORLD_EN[w];
+const bossName = w => LANG === 'fr' ? BOSS[w] : BOSS_EN[w];
+const SIGN = {
+  tap: ['TAP OR SPACE: JUMP', 'TAPE OU ESPACE : SAUT'], hold: ['HOLD: HIGHER JUMP', 'MAINTIENS : SAUT PLUS HAUT'], double: ['TAP AGAIN IN THE AIR: DOUBLE JUMP', 'RE-TAPE EN L’AIR : DOUBLE SAUT'],
+  spkL: ['LONG SPIKES: DOUBLE JUMP', 'LONGUES PIQUES : DOUBLE SAUT'], sawrow: ['SAWS IN A ROW', 'SCIES EN SÉRIE'], plt: ['PLATFORM: LAND ON IT', 'PLATEFORME : POSE-TOI DESSUS'],
+  saw: ['SAW: JUMP OVER IT', 'SCIE : SAUTE PAR-DESSUS'], gap2: ['BIG GAP: DOUBLE JUMP', 'GRAND TROU : DOUBLE SAUT'], islands: ['ISLANDS: LAND PRECISELY', 'ÎLOTS : ATTERRIS PILE'],
+  wal: ['WALL: GO THROUGH THE GAP', 'MUR : PASSE PAR L’OUVERTURE'], stairs: ['STAIRS', 'ESCALIER'], wal2: ['DOUBLE WALL', 'DOUBLE MUR'], mpl: ['MOVING PLATFORM', 'PLATEFORME MOBILE'],
+  fsaw: ['HIGH SAW: DON’T JUMP', 'SCIE HAUTE : NE SAUTE PAS'], pad: ['JUMP PAD: LET IT LAUNCH YOU', 'TREMPLIN : LAISSE-TOI PORTER'], orb: ['ORB: REFILLS YOUR DOUBLE JUMP', 'ORBE : RECHARGE TON DOUBLE SAUT'],
+  msaw: ['MOVING SAW: FIND THE TIMING', 'SCIE MOBILE : TROUVE LE TEMPO'], ceil: ['LOW CEILING: STAY DOWN', 'PLAFOND BAS : RESTE AU SOL'], zig: ['CEILING + SPIKES', 'PLAFOND + PIQUES'], bed: ['SPIKE BED', 'LIT DE PIQUES'],
+};
+const signText = o => o.key && SIGN[o.key] ? SIGN[o.key][LANG === 'fr' ? 1 : 0] : o.txt;
+
+// Exploits : [nom, description] en anglais (le français est dans achievements.js)
+const ACH_EN = {
+  h1: ['SPARK', 'Clear level 1'], h10: ['AWAKENED', 'Clear chapter 1 (AWAKENING)'], h20: ['WIRED', 'Clear chapter 2 (WIRES)'],
+  h30: ['SAWTOOTH', 'Clear chapter 3 (THE SAWMILL)'], h40: ['ABYSSAL', 'Clear chapter 4 (ABYSS)'], h50: ['MIRAGE', 'Clear chapter 5 (RED DESERT)'],
+  h60: ['COG', 'Clear chapter 6 (THE FACTORY)'], h70: ['AURORA', 'Clear chapter 7 (AURORA)'], h80: ['NOTHINGNESS', 'Clear chapter 8 (THE VOID)'],
+  h90: ['INFERNAL', 'Clear chapter 9 (INFERNO)'], h100: ['ABSOLUTE THUNDER', 'Clear all 100 levels'],
+  leg: ['LEGEND', 'Clear all 100 levels with under 500 deaths (best tries)'],
+  f1: ['UNTOUCHED', 'Clear a level without dying'], f10: ['FLAWLESS', 'Clear 10 levels without dying'], f25: ['SURGEON', 'Clear 25 levels without dying'],
+  f50: ['MACHINE', 'Clear 50 levels without dying'], f100: ['PERFECT', 'Clear all 100 levels without dying'], fb: ['BOSS SLAYER', 'Clear a boss level without dying'],
+  s30: ['CONSTELLATION', 'Earn 30 stars'], s90: ['NOVA', 'Earn 90 stars'], s150: ['PULSAR', 'Earn 150 stars'], s225: ['SUPERNOVA', 'Earn 225 stars'], s300: ['BLACK HOLE', 'Earn all 300 stars'],
+  d1: ['BAPTISM', 'Die for the first time'], d10: ['DENTED', 'Die 10 times'], d50: ['PATCHED UP', 'Die 50 times'], d100: ['UNDEAD', 'Die 100 times'],
+  d500: ['SPECTER', 'Die 500 times'], d1000: ['POLTERGEIST', 'Die 1,000 times'], d2500: ['PHOENIX', 'Die 2,500 times'], d5000: ['IMMORTAL', 'Die 5,000 times'], d10000: ['ETERNAL', 'Die 10,000 times'],
+  dsaw: ['SAWN IN HALF', 'Die 25 times in a saw'], dspk: ['HEDGEHOG', 'Die 50 times on spikes'], dgap: ['GRAVITY', 'Fall into a gap 25 times'],
+  dwal: ['HARD HEAD', 'Crash into 25 walls'], dceil: ['CEILING HIT', 'Bump into a ceiling 15 times'], dfast: ['FALSE START', 'Die 10 times within the first second'],
+  per50: ['RELENTLESS', 'Clear a level after 50 deaths on it'], ex13: ['THIRTEEN', 'Clear a level with exactly 13 deaths'], d99: ['SO CLOSE', 'Die at 99% of a level'],
+  nodj: ['SOBER', 'Clear a chapter 2+ level without double jumping'], pr1: ['APPRENTICE', 'Clear a level in practice mode'], pr10: ['STUDIOUS', 'Clear 10 levels in practice mode'],
+  rst: ['IMPATIENT', 'Restart 50 times with R'], pau: ['CAPPUCCINO', 'Pause 50 times'], fas: ['FASHION', 'Change skin 25 times'],
+  night: ['NIGHT OWL', 'Play between midnight and 4 am'], dawn: ['EARLY BIRD', 'Play between 5 and 7 am'], day7: ['LOYAL', 'Play on 7 different days'], day30: ['HOOKED', 'Play on 30 different days'],
+  h1h: ['DEVOTED', 'Play for 1 hour in total'], h10h: ['VETERAN', 'Play for 10 hours in total'],
+  j100: ['GRASSHOPPER', 'Jump 100 times'], j1k: ['SPRING', 'Jump 1,000 times'], j10k: ['KANGAROO', 'Jump 10,000 times'], j50k: ['ZERO G', 'Jump 50,000 times'], dj1k: ['DOUBLE DOSE', 'Do 1,000 double jumps'],
+  o10: ['CATCHER', 'Grab 10 orbs'], o100: ['MAGNET', 'Grab 100 orbs'], o1000: ['COLLECTOR', 'Grab 1,000 orbs'], p25: ['JUMP PAD', 'Use 25 jump pads'], p250: ['CATAPULT', 'Use 250 jump pads'],
+  e100: ['LIFTOFF', 'Run 100 m in Endless'], e250: ['RUNNER', 'Run 250 m in Endless'], e500: ['SPRINTER', 'Run 500 m in Endless'], e1000: ['KILOMETER', 'Run 1,000 m in Endless'],
+  e1500: ['TURBO', 'Run 1,500 m in Endless'], e2000: ['SUPERSONIC', 'Run 2,000 m in Endless'], e3000: ['HYPERSPACE', 'Run 3,000 m in Endless'], e4000: ['WARP', 'Run 4,000 m in Endless'],
+  e5000: ['LIGHT SPEED', 'Run 5,000 m in Endless'], e7500: ['TACHYON', 'Run 7,500 m in Endless'], e10000: ['SINGULARITY', 'Run 10,000 m in Endless'],
+  er1: ['FIRST RUN', 'Play an Endless run'], er50: ['REGULAR', 'Play 50 Endless runs'], er250: ['TIRELESS', 'Play 250 Endless runs'],
+  ed10: ['GLOBETROTTER', 'Run 10 km in total in Endless'], ed50: ['ORBITAL', 'Run 50 km in total in Endless'], ed200: ['GALACTIC', 'Run 200 km in total in Endless'],
+  dc1: ['CHALLENGE ACCEPTED', 'Play a daily run'], dc7: ['WEEKLY', 'Play the daily run on 7 different days'], dc30: ['MONTHLY', 'Play the daily run on 30 different days'],
+  dc1k: ['DAILY CHAMPION', 'Run 1,000 m on a daily run'], sh: ['MESSENGER', 'Share a score'],
+  top100: ['RANKED', 'Reach the Endless world top 100'], top10: ['ELITE', 'Reach the Endless world top 10'],
+  c3a: ['AWAKENING GEM', '3 stars on all of chapter 1'], c3c: ['SILVER BLADE', '3 stars on all of chapter 3'], c3e: ['DESERT ROSE', '3 stars on all of chapter 5'],
+  c3g: ['BOREAL', '3 stars on all of chapter 7'], c3j: ['PURE BOLT', '3 stars on all of chapter 10'],
+  col10: ['SHOWCASE', 'Unlock 10 skins'], col25: ['MUSEUM', 'Unlock 25 skins'], col50: ['TREASURE', 'Unlock 50 skins'], col75: ['RELIC', 'Unlock 75 skins'],
+  logo: ['HIDDEN BOLT', 'Secret: the title hides something'], silent: ['MIME', 'Secret: clear a level in complete silence'], god: ['GOD OF THUNDER', 'Clear level 100 without dying'],
+  b10: ['ELECTRICIAN', 'Collect 10 bolts'], b50: ['HIGH VOLTAGE', 'Collect 50 bolts'], b100: ['SUPERCHARGED', 'Collect 100 bolts'], b200: ['THUNDERSTRUCK', 'Collect 200 bolts'],
+  b300: ['ZEUS', 'Collect all 300 bolts'], all: ['OMEGA', 'Unlock every other achievement'],
+};
+const achName = a => LANG === 'fr' || !ACH_EN[a.id] ? a.n : ACH_EN[a.id][0];
+const achDesc = a => LANG === 'fr' || !ACH_EN[a.id] ? a.d : ACH_EN[a.id][1];
+const skinName = sk => sk.id === 'base' ? 'BOLT' : (LANG === 'fr' || !ACH_EN[sk.id] ? sk.n : ACH_EN[sk.id][0]);
+
+// Textes fixes de la page : <… data-t="clé"> et <input data-tp="clé"> pour le texte indicatif
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const sm = el.querySelector('small'), txt = T(el.dataset.t);
+    if (sm) { if (el.firstChild && el.firstChild.nodeType === 3) el.firstChild.textContent = txt; else el.insertBefore(document.createTextNode(txt), sm); }
+    else el.textContent = txt;
+  });
+  document.querySelectorAll('[data-tp]').forEach(el => el.placeholder = T(el.dataset.tp));
+}
+
+// ════════════════════════════════════════════════════════════════
+//  PORTAIL : SDK CrazyGames v3, chargé uniquement quand le jeu tourne sur CrazyGames
+//  (ou avec ?sdk=crazygames pour tester). Ailleurs, tout ici est sans effet.
+//  Règles suivies : pub "midgame" seulement entre deux niveaux réussis, jamais après une mort ;
+//  vidéo récompensée seulement à la demande du joueur ; son coupé pendant les pubs.
+// ════════════════════════════════════════════════════════════════
+const Portal = (() => {
+  const want = (() => {
+    try { return /crazygames/i.test(location.hostname) || /crazygames/i.test(document.referrer) || /[?&]sdk=crazygames\b/i.test(location.search); } catch (e) { return false; }
+  })();
+  let sdk = null, ready = false, playing = false, inAd = false, lastHappy = 0;
+
+  function loadScript(src) {
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  async function init(onUser) {
+    if (!want) return;
+    try {
+      if (!window.CrazyGames) await loadScript('https://sdk.crazygames.com/crazygames-sdk-v3.js');
+      sdk = window.CrazyGames && window.CrazyGames.SDK;
+      if (!sdk) return;
+      await sdk.init();
+      ready = sdk.environment !== 'disabled';
+      if (!ready) return;
+      if (playing) try { sdk.game.gameplayStart(); } catch (e) { }
+      try { const u = await sdk.user.getUser(); if (u && u.username && onUser) onUser(u.username); } catch (e) { }
+    } catch (e) { sdk = null; ready = false; }
+  }
+  // Appelé à chaque début ou reprise de partie (true) et à chaque menu, pause ou fin de niveau (false)
+  function gameplay(on) {
+    if (on === playing) return; playing = on;
+    if (ready) try { on ? sdk.game.gameplayStart() : sdk.game.gameplayStop(); } catch (e) { }
+  }
+  function happy() {
+    if (!ready || Date.now() - lastHappy < 30000) return; lastHappy = Date.now();
+    try { sdk.game.happytime(); } catch (e) { }
+  }
+  // type : 'midgame' | 'rewarded'. done(true) quand la pub a été vue jusqu'au bout.
+  function ad(type, done) {
+    if (!ready || inAd) { done(false); return; }
+    inAd = true;
+    let fin = false, started = false;
+    const end = ok => { if (fin) return; fin = true; inAd = false; Snd.mute(false); done(ok); };
+    // Si rien ne démarre (pub non servie sans réponse), on n'attend pas plus de 3 s
+    setTimeout(() => { if (!started) end(false); }, 3000);
+    try {
+      sdk.ad.requestAd(type, { adStarted: () => { started = true; Snd.mute(true); }, adFinished: () => end(true), adError: () => end(false) });
+    } catch (e) { end(false); }
+  }
+  return { init, gameplay, happy, ad, active: () => ready, busy: () => inAd };
+})();
+
+// ════════════════════════════════════════════════════════════════
 //  JEU : boucle, rendu, interface
 // ════════════════════════════════════════════════════════════════
 const $ = id => document.getElementById(id);
@@ -1429,7 +1591,7 @@ const Inp = { down: false, queued: false };
 
 // ── OUTILS ───────────────────────────────────────────────────────
 function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
-function curSkin() { return skinById(Save.d.skin); }
+function curSkin() { return skinById(Game.trialSkin || Save.d.skin); }
 function W0() { return WORLDS[Game.L ? Game.L.w : 0] || WORLDS[0]; }
 const D = () => Save.d;
 
@@ -1536,7 +1698,7 @@ function drawWorld(L, camX, t, tm, opts = {}) {
     cx.strokeStyle = 'rgba(255,216,74,.55)'; cx.lineWidth = 2; cx.setLineDash([5, 8]);
     cx.beginPath(); cx.moveTo(opts.bestX, top); cx.lineTo(opts.bestX, G); cx.stroke(); cx.setLineDash([]);
     cx.fillStyle = 'rgba(255,216,74,.8)'; cx.font = '900 11px "Arial Black",Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.fillText('RECORD', opts.bestX, G - 210);
+    cx.fillText(T('record'), opts.bestX, G - 210);
   }
   // croix aux endroits des morts précédentes
   if (opts.marks) {
@@ -1624,7 +1786,7 @@ function drawObs(o, t, Wd, top, tm, P) {
       break;
     }
     case 'sign': {
-      cx.font = '900 13px "Arial Black",Arial'; const tw = cx.measureText(o.txt).width + 24, bx = o.x - 12, by = G - 96, bh = 32;
+      cx.font = '900 13px "Arial Black",Arial'; const st = signText(o), tw = cx.measureText(st).width + 24, bx = o.x - 12, by = G - 96, bh = 32;
       // poteaux
       for (const px of [bx + 10, bx + tw - 16]) { cx.fillStyle = '#4a2c14'; cx.fillRect(px, by + 10, 6, G - by - 10); cx.fillStyle = 'rgba(255,255,255,.08)'; cx.fillRect(px, by + 10, 2, G - by - 10); }
       // planche
@@ -1635,8 +1797,8 @@ function drawObs(o, t, Wd, top, tm, P) {
       cx.strokeStyle = '#4a2c14'; cx.lineWidth = 2; cx.strokeRect(bx + 1, by + 1, tw - 2, bh - 2);
       cx.fillStyle = '#3a220e'; for (const nx of [bx + 6, bx + tw - 6]) { cx.beginPath(); cx.arc(nx, by + 6, 1.8, 0, TAU); cx.arc(nx, by + bh - 6, 1.8, 0, TAU); cx.fill(); }
       cx.textAlign = 'left'; cx.textBaseline = 'middle';
-      cx.fillStyle = 'rgba(255,230,190,.35)'; cx.fillText(o.txt, bx + 12, by + bh / 2 + 1.5);
-      cx.fillStyle = '#2a1606'; cx.fillText(o.txt, bx + 12, by + bh / 2);
+      cx.fillStyle = 'rgba(255,230,190,.35)'; cx.fillText(st, bx + 12, by + bh / 2 + 1.5);
+      cx.fillStyle = '#2a1606'; cx.fillText(st, bx + 12, by + bh / 2);
       break;
     }
   }
@@ -1689,7 +1851,7 @@ function render(tm) {
   // numéro de l'essai, écrit dans le décor au départ
   if (L.mode === 'story' && Game.attempt > 1 && rx - Game.spawnX < 700 && !Game.practice) {
     cx.fillStyle = 'rgba(255,255,255,.28)'; cx.font = '900 30px "Arial Black",Arial'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
-    cx.fillText('ESSAI ' + Game.attempt, Game.spawnX + 40, G - 180);
+    cx.fillText(T('attempt', Game.attempt), Game.spawnX + 40, G - 180);
   }
   // éclairs à ramasser
   if (L.mode === 'story') {
@@ -1824,7 +1986,7 @@ function frame(now) {
     if (Game.clearT > 1.7) goNext();
   } else if (Game.state === 'count') {
     Game.countT -= el;
-    if (Game.countT <= 0) { Game.state = 'play'; Game.acc = 0; startMusic(); }
+    if (Game.countT <= 0) { Game.state = 'play'; Game.acc = 0; Portal.gameplay(true); startMusic(); }
   } else if (Game.state === 'dying' || Game.state === 'over') {
     Game.dieT -= el;
     if (Game.hit > 0) Game.hit -= el; else Game.dieAge += el;
@@ -1873,11 +2035,11 @@ function tick() {
       const dx = P.x - C[2 * i], dy = P.y - C[2 * i + 1];
       if (dx * dx + dy * dy < 30 * 30) { Game.coins |= 1 << i; Snd.sfx('coin'); burst(C[2 * i], C[2 * i + 1], 12, '#ffe14d', 4); pop(C[2 * i], C[2 * i + 1] - 26, '⚡ ' + bits(Game.coins) + '/3', '#ffe14d', 16); }
     }
-    if (L.boss && !Game.ph2 && P.x > L.len / 2) { Game.ph2 = true; banner('PHASE 2', 'ÇA ACCÉLÈRE', 1000); Game.shake = 7; Snd.sfx('pad'); }
+    if (L.boss && !Game.ph2 && P.x > L.len / 2) { Game.ph2 = true; banner(T('phase2'), T('faster'), 1000); Game.shake = 7; Snd.sfx('pad'); }
   }
   // record battu en direct
   if (Game.bestX > 0 && !Game.passedBest && P.x > Game.bestX) {
-    Game.passedBest = true; Snd.sfx('star'); pop(P.x + 30, P.y - 46, 'RECORD BATTU', '#ffd84a', 17);
+    Game.passedBest = true; Snd.sfx('star'); pop(P.x + 30, P.y - 46, T('recBeaten'), '#ffd84a', 17);
   }
   // entraînement : checkpoint automatique
   if (Game.practice && P.onG && Game.t - (Game.cp ? Game.cp.t : 0) >= 100) {
@@ -1913,15 +2075,16 @@ function hud() {
   const L = Game.L, P = Game.P;
   if (L.mode === 'story') {
     const pct = clamp(P.x / L.len, 0, 1), best = (D().lv[L.i] && D().lv[L.i].pct) || 0;
-    setTxt('hName', L.boss ? L.name : `NIVEAU ${L.name}`);
-    setTxt('hSub', (Game.practice ? 'ENTRAÎNEMENT' : `ESSAI ${Game.attempt}`) + (lvCoins(L.i).length ? ` · ⚡ ${bits(Game.coins)}/3` : ''));
+    setTxt('hName', L.boss ? bossName(L.w) : T('level', L.name));
+    setTxt('hSub', Game.practice ? T('practice') : T('attempt', Game.attempt));
+    setTxt('hBolt', lvCoins(L.i).length ? `⚡ ${bits(Game.coins)}/3` : '');
     setTxt('hPct', Math.floor(pct * 100) + ' %');
     setBar(pct, best);
     setTxt('hDeaths', String(Game.deaths));
   } else {
     const m = Math.floor(P.x / METER), best = L.mode === 'daily' ? ((D().st.daily[Game.day] || {}).best || 0) : D().st.endBest;
     setTxt('hName', m + ' m');
-    setTxt('hSub', 'RECORD ' + best + ' m');
+    setTxt('hSub', T('recordM', best)); setTxt('hBolt', '');
     setTxt('hPct', 'x' + (L.spAt(P.x) / 6.5).toFixed(2));
     setBar(best ? Math.min(1, m / best) : 0, 1);
     setTxt('hDeaths', String(L.mode === 'daily' ? ((D().st.daily[Game.day] || {}).tries || 0) : D().st.endRuns));
@@ -1970,11 +2133,12 @@ function begin(fromCp) {
   showScr(null); $('hud').classList.remove('off'); hudCache = {};
   Game.state = 'play'; resize();
   if (Game.wantPause) { Game.wantPause = false; pause(); return; }
+  Portal.gameplay(true);
   startMusic();
   if (!fromCp && Game.attempt === 1 && !Game.introShown) {
     Game.introShown = true;
-    if (L.mode === 'story') banner(levelLabel(L), Game.practice ? 'ENTRAÎNEMENT' : `CHAPITRE ${L.w + 1} · ${WORLDS[L.w].n}`, 1400);
-    else banner(L.mode === 'daily' ? 'DÉFI DU JOUR' : 'ENDLESS', 'TAPE POUR SAUTER', 1100);
+    if (L.mode === 'story') banner(levelLabel(L), Game.practice ? T('practice') : T('chapter', L.w + 1, worldName(L.w)), 1400);
+    else banner(L.mode === 'daily' ? T('daily') : T('endless'), T('tapToJump'), 1100);
   }
 }
 function startMusic() {
@@ -2007,13 +2171,13 @@ function die(type) {
     if (!Game.practice) {
       const l = D().lv[L.i] || (D().lv[L.i] = { done: false, best: 0, pct: 0 });
       newBest = !l.done && (l.pct || 0) > .02 && pct > (l.pct || 0) + .004;
-      if (newBest) pop(P.x, clamp(P.y, 90, G - 40) - 46, `NOUVEAU RECORD ${Math.floor(pct * 100)} %`, '#ffd84a', 18);
+      if (newBest) pop(P.x, clamp(P.y, 90, G - 40) - 46, T('newBestPct', Math.floor(pct * 100)), '#ffd84a', 18);
       l.pct = Math.max(l.pct || 0, pct);
       if (pct >= .99) D().fl.d99 = 1;
       if (Game.cur) { Game.rec.push(Game.cur); if (Game.rec.length > 80) Game.rec.splice(0, 1); }
     }
     Game.dieT = newBest ? .8 : .44;
-    if (Game.deaths === 15 && !Game.practice) toastMsg('Bloqué ? Mode entraînement dans le menu pause');
+    if (Game.deaths === 15 && !Game.practice) toastMsg(T('stuck'));
     Save.save();
   } else {
     Game.dieT = .7;
@@ -2029,11 +2193,12 @@ function win() {
   const L = Game.L, d = D();
   Snd.stop(); Snd.sfx('win');
   Game.state = 'clear'; Game.clearT = 0; $('hud').classList.add('off');
+  Portal.gameplay(false);
   burst(Game.P.x, Game.P.y, 30, '#ffd84a', 6);
   let line2;
   if (Game.practice) {
     d.st.practiceDone++;
-    line2 = 'ENTRAÎNEMENT RÉUSSI · MAINTENANT EN VRAI';
+    line2 = T('practiceOk');
     Game.next = () => startStory(L.i, false);
   } else {
     const l = d.lv[L.i] || (d.lv[L.i] = { done: false, best: 0, pct: 0 });
@@ -2045,23 +2210,30 @@ function win() {
     if (!d.set.music && !d.set.sfx) d.fl.silent = 1;
     const sNow = Game.deaths === 0 ? 3 : Game.deaths <= 5 ? 2 : 1;
     l.co = (l.co || 0) | Game.coins;
-    line2 = '★'.repeat(sNow) + '☆'.repeat(3 - sNow) + '  ' + (Game.deaths === 0 ? 'SANS MORT' : `${Game.deaths} MORT${Game.deaths > 1 ? 'S' : ''}`) + (!first && improved ? ' · RECORD' : '') + (lvCoins(L.i).length ? `  ⚡ ${bits(l.co)}/3` : '');
+    line2 = '★'.repeat(sNow) + '☆'.repeat(3 - sNow) + '  ' + (Game.deaths === 0 ? T('noDeathUp') : Game.deaths === 1 ? T('death1Up') : T('deathsUp', Game.deaths)) + (!first && improved ? ' · ' + T('recUp') : '') + (lvCoins(L.i).length ? `  ⚡ ${bits(l.co)}/3` : '');
     if (improved) submitStory();
-    Game.next = L.i < 99 ? () => startStory(L.i + 1) : () => { quitToMenu(); openScr('story'); banner('FÉLICITATIONS', 'LES 100 NIVEAUX SONT TERMINÉS', 3000); };
+    if (first) Portal.happy();
+    Game.next = L.i < 99 ? () => startStory(L.i + 1) : () => { quitToMenu(); openScr('story'); banner(T('congrats'), T('all100'), 3000); };
   }
   banner(levelLabel(L) + ' ✓', line2, 1500);
   if (!Game.practice && L.i < 99) { const np = storyParams(L.i + 1); Snd.prepare(hashStr('M' + np.i), np.bpm, np.w, np.boss); }
   Save.save();
   checkAch();
 }
-function levelLabel(L) { return L.boss ? `BOSS · ${L.name}` : `NIVEAU ${L.name}`; }
+function levelLabel(L) { return L.boss ? T('boss', bossName(L.w)) : T('level', L.name); }
 let bannerTimer = 0;
 function banner(t, s, ms) {
   const b = $('banner'); b.querySelector('.t').textContent = t; b.querySelector('.s').textContent = s || '';
   b.classList.remove('off', 'out'); void b.offsetWidth; b.classList.add('in');
   clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.add('out'), ms);
 }
-function goNext() { if (Game.state === 'clear' && Game.next) { const f = Game.next; Game.next = null; f(); } }
+function goNext() {
+  if (Game.state !== 'clear' || !Game.next || Game.adWait) return;
+  const f = Game.next;
+  if (Game.practice || !Portal.active()) { Game.next = null; f(); return; }
+  Game.adWait = true; // le portail limite lui-même la fréquence (une pub toutes les 3 min au plus)
+  Portal.ad('midgame', () => { Game.adWait = false; if (Game.state === 'clear' && Game.next === f) { Game.next = null; f(); } });
+}
 
 function endRun() {
   const L = Game.L, m = Math.floor(Game.P.x / METER), s = D().st;
@@ -2083,14 +2255,15 @@ function endRun() {
   setTimeout(() => {
     if (Game.state !== 'dying') return;
     startEndless(L.mode === 'daily', true);
-    banner(m + ' m', rec ? 'NOUVEAU RECORD !' : `RECORD ${best} m`, 1300);
+    banner(m + ' m', rec ? T('newBest') : T('recordM', best), 1300);
   }, 550);
+  if (rec && LB.online() && !D().name && !Game.askedName) { Game.askedName = true; setTimeout(() => toastMsg(T('recNoName')), 700); }
   if (rec) {
     const mode = L.mode, day = mode === 'daily' ? Game.day : 'all';
     const tries = mode === 'daily' ? s.daily[Game.day].tries : s.endRuns;
     LB.submit(mode, day, best, tries).then(ok => ok && LB.rank(mode, day, best)).then(rk => {
       if (!rk) return;
-      toastMsg(`Classement mondial : ${rk}e`);
+      toastMsg(T('worldRank', rk));
       if (mode === 'endless') { if (rk <= 100) D().fl.top100 = 1; if (rk <= 10) D().fl.top10 = 1; checkAch(); Save.save(); }
     });
   }
@@ -2104,16 +2277,16 @@ function submitStory() {
 function pause() {
   if (Game.state === 'dying') { Game.wantPause = true; return; } // demandé pendant la mort : pause dès le nouvel essai
   if (Game.state !== 'play' && Game.state !== 'count') return;
-  Game.state = 'pause'; Snd.stop(); D().st.pauses++;
+  Game.state = 'pause'; Snd.stop(); D().st.pauses++; Portal.gameplay(false);
   $('bPractice').style.display = Game.mode === 'story' ? '' : 'none';
-  $('bPractice').textContent = Game.practice ? 'QUITTER L’ENTRAÎNEMENT' : 'MODE ENTRAÎNEMENT';
+  $('bPractice').textContent = Game.practice ? T('practiceOff') : T('practiceOn');
   refreshToggles(); showScr('s-pause'); checkAch();
 }
 function resume() {
   if (Game.state !== 'pause') return;
   showScr(null); Game.state = 'count'; Game.countT = 1.5; Game.acc = 0; Game.last = 0; Snd.sfx('click');
 }
-function quitToMenu() { Snd.stop(); Game.state = 'menu'; Game.L = null; Game.wantPause = false; view(6.2); $('hud').classList.add('off');  Save.save(); openScr('home'); }
+function quitToMenu() { Snd.stop(); Portal.gameplay(false); clearTimeout(bannerTimer); $('banner').classList.add('off'); Game.state = 'menu'; Game.L = null; Game.adWait = false; Game.wantPause = false; view(6.2); $('hud').classList.add('off');  Save.save(); openScr('home'); }
 
 function timeFlags() {
   const h = new Date().getHours();
@@ -2129,7 +2302,7 @@ function checkAch() {
     again = false;
     for (const a of ACH) if (!d.ach[a.id]) { let ok = false; try { ok = a.ok(d); } catch (e) { } if (ok) { d.ach[a.id] = Date.now(); got.push(a); again = true; } }
   }
-  if (got.length) { Save.save(); got.forEach(toast); }
+  if (got.length) { Save.save(); got.forEach(toast); if (Game.state !== 'dying') Portal.happy(); }
 }
 function skinCanvas(sk, px, locked) {
   const c = document.createElement('canvas'); c.width = c.height = px * 2;
@@ -2147,8 +2320,8 @@ function pumpToast() {
   const el = document.createElement('div'); el.className = 'toast' + (['play', 'dying', 'count', 'clear'].includes(Game.state) ? ' mini' : '');
   el.appendChild(skinCanvas(a.sk, 44));
   const tx = document.createElement('div');
-  tx.innerHTML = `<div class="k">EXPLOIT · SKIN DÉBLOQUÉ</div><div class="t"></div><div class="d"></div>`;
-  tx.querySelector('.t').textContent = a.n; tx.querySelector('.d').textContent = a.d;
+  tx.innerHTML = `<div class="k"></div><div class="t"></div><div class="d"></div>`; tx.querySelector('.k').textContent = T('achUnlocked');
+  tx.querySelector('.t').textContent = achName(a); tx.querySelector('.d').textContent = achDesc(a);
   el.appendChild(tx); $('toasts').appendChild(el);
   setTimeout(() => el.classList.add('out'), 2500); setTimeout(() => el.remove(), 2900);
 }
@@ -2172,14 +2345,14 @@ function buildHome() {
   const d = D();
   const ni = nextLevel(), np = ni >= 0 ? storyParams(ni) : null, nl = ni >= 0 ? d.lv[ni] : null;
   if (np) Snd.prepare(hashStr('M' + np.i), np.bpm, np.w, np.boss); // boucle musicale du prochain niveau prête avant de jouer
-  $('bCont').firstChild.textContent = ni === 0 && !nl ? 'JOUER' : ni < 0 ? 'HISTOIRE TERMINÉE' : 'CONTINUER';
-  $('mCont').textContent = ni < 0 ? 'rejouer pour les étoiles et les éclairs' : (np.boss ? `BOSS · ${np.name}` : `NIVEAU ${np.name}`) + (nl && nl.pct ? ` · record ${Math.floor(nl.pct * 100)} %` : '');
-  $('hello').textContent = `SALUT ${d.name}`;
+  $('bCont').firstChild.textContent = ni === 0 && !nl ? T('play') : ni < 0 ? T('storyDone') : T('cont');
+  $('mCont').textContent = ni < 0 ? T('replayFor') : (np.boss ? T('boss', bossName(np.w)) : T('level', np.name)) + (nl && nl.pct ? ' · ' + T('recPct', Math.floor(nl.pct * 100)) : '');
+  $('hello').textContent = d.name ? T('hello', d.name) : T('tagline');
   let lv = 0; for (let i = 0; i < 100; i++) if (d.lv[i] && d.lv[i].done) lv++;
   $('mStory').textContent = `${lv}/100 · ★ ${starCount(d)}/300 · ⚡ ${boltCount(d)}/300`;
-  $('mEnd').textContent = d.st.endBest ? `record ${d.st.endBest} m` : 'course infinie';
+  $('mEnd').textContent = d.st.endBest ? T('endRec', d.st.endBest) : T('endNew');
   const dd = d.st.daily[today()];
-  $('mDaily').textContent = dd ? `aujourd’hui : ${dd.best} m · ${dd.tries} essai${dd.tries > 1 ? 's' : ''}` : 'même parcours pour tous, chaque jour';
+  $('mDaily').textContent = dd ? (dd.tries > 1 ? T('dailyToday', dd.best, dd.tries) : T('dailyToday1', dd.best)) : T('dailyNew');
   $('mColl').textContent = `${Object.keys(d.ach).length}/${ACH.length}`;
   const c = $('homeSkin'), g = c.getContext('2d');
   homeSkinTick = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 120, 120); g.translate(60, 60); drawSkin(g, curSkin(), 28, performance.now() / 1000, performance.now() / 300); };
@@ -2200,7 +2373,7 @@ function buildStory(ch) {
     b.onclick = () => { if (lvUnlocked(w * 10)) { Snd.sfx('click'); buildStory(w); } };
     tabs.appendChild(b);
   }
-  $('chName').textContent = `CHAPITRE ${storyCh + 1} · ${WORLDS[storyCh].n}`;
+  $('chName').textContent = T('chapter', storyCh + 1, worldName(storyCh));
   const g = $('lvGrid'); g.innerHTML = '';
   let nextSet = false;
   for (let k = 0; k < 10; k++) {
@@ -2208,14 +2381,14 @@ function buildStory(ch) {
     const c = document.createElement('div');
     c.className = 'lc' + (l && l.done ? ' done' : '') + (boss ? ' boss' : '') + (un ? '' : ' lck');
     if (un && !(l && l.done) && !nextSet) { c.className += ' nx'; nextSet = true; }
-    c.innerHTML = `<b>${boss ? 'BOSS' : k + 1}</b><span class="st">${'★'.repeat(s)}<i>${'★'.repeat(3 - s)}</i></span><span class="dd">${l && l.done ? (l.best === 0 ? 'sans mort' : l.best + ' morts') : un ? (l && l.pct ? Math.floor(l.pct * 100) + ' %' : 'nouveau') : 'verrouillé'}</span>${un && lvCoins(i).length ? `<span class="co">⚡ ${bits((l && l.co) || 0)}/3</span>` : ''}`;
+    c.innerHTML = `<b>${boss ? 'BOSS' : k + 1}</b><span class="st">${'★'.repeat(s)}<i>${'★'.repeat(3 - s)}</i></span><span class="dd">${l && l.done ? (l.best === 0 ? T('noDeath') : l.best === 1 ? T('death1') : T('deathsN', l.best)) : un ? (l && l.pct ? Math.floor(l.pct * 100) + ' %' : T('isNew')) : T('locked')}</span>${un && lvCoins(i).length ? `<span class="co">⚡ ${bits((l && l.co) || 0)}/3</span>` : ''}`;
     if (un) c.onclick = () => { Snd.unlock(); startStory(i); };
     g.appendChild(c);
   }
-  $('chHint').textContent = `★ fini · ★★ 5 morts max · ★★★ sans mort · ⚡ 3 éclairs par niveau, gardés si tu finis`;
+  $('chHint').textContent = T('starsHint');
 }
 
-let collF = 'all';
+let collF = 'all', collSel = null;
 function buildColl() {
   const d = D(), grid = $('collGrid'); grid.innerHTML = '';
   $('collCount').textContent = `${Object.keys(d.ach).length}/${ACH.length}`;
@@ -2223,16 +2396,23 @@ function buildColl() {
   for (const { a, sk } of items) {
     const got = !a || !!d.ach[a.id];
     if (collF === 'got' && !got) continue; if (collF === 'todo' && got) continue;
-    const c = document.createElement('div'); c.className = 'cc' + (got ? '' : ' lck') + (d.skin === sk.id ? ' on' : '');
+    const trial = Game.trialSkin === sk.id;
+    const c = document.createElement('div'); c.className = 'cc' + (got || trial ? '' : ' lck') + (trial ? ' trial' : curSkin().id === sk.id ? ' on' : '');
     c.appendChild(skinCanvas(sk, 52));
     const tx = document.createElement('div');
     const pr = a && a.pr && !got ? a.pr(d) : null;
     const hidden = a && a.secret && !got;
     tx.innerHTML = `<div class="t"></div><div class="d"></div>${pr ? `<div class="pb"><i style="width:${Math.round(pr[0] / pr[1] * 100)}%"></i></div>` : ''}`;
-    tx.querySelector('.t').textContent = hidden ? '???' : sk.n;
-    tx.querySelector('.d').textContent = !a ? 'Skin de départ' : hidden ? 'Exploit secret' : a.d + (pr ? ` (${pr[0]}/${pr[1]})` : '');
+    tx.querySelector('.t').textContent = hidden ? '???' : skinName(sk) + (trial ? ' · ' + T('trying') : '');
+    tx.querySelector('.d').textContent = !a ? T('starter') : hidden ? T('secret') : achDesc(a) + (pr ? ` (${pr[0]}/${pr[1]})` : '');
+    if (!got && !hidden && !trial && Portal.active() && collSel === sk.id) {
+      const b = document.createElement('button'); b.className = 'try'; b.textContent = T('tryAd');
+      b.onclick = ev => { ev.stopPropagation(); Portal.ad('rewarded', ok => { if (ok) { Game.trialSkin = sk.id; toastMsg(T('trialOn')); buildColl(); } else toastMsg(T('adFail')); }); };
+      tx.appendChild(b);
+    }
     c.appendChild(tx);
-    if (got) c.onclick = () => { if (d.skin !== sk.id) { d.skin = sk.id; d.st.skinChanges++; Save.save(); Snd.sfx('star'); checkAch(); buildColl(); } };
+    if (!got && !hidden && !trial && Portal.active()) c.onclick = () => { collSel = sk.id; Snd.sfx('click'); buildColl(); };
+    if (got) c.onclick = () => { if (d.skin !== sk.id || Game.trialSkin) { Game.trialSkin = null; d.skin = sk.id; d.st.skinChanges++; Save.save(); Snd.sfx('star'); checkAch(); buildColl(); } };
     grid.appendChild(c);
   }
 }
@@ -2243,7 +2423,7 @@ async function loadLb(mode) {
   document.querySelectorAll('#lbTabs button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
   const list = $('lbList'), info = $('lbInfo'); list.innerHTML = '';
   const day = mode === 'daily' ? today() : 'all', d = D();
-  const fmt = r => mode === 'story' ? [`${r.extra} niv.`, `${r.deaths} morts`] : [`${r.score} m`, mode === 'daily' ? `${r.deaths} essais` : `${r.deaths} parties`];
+  const fmt = r => mode === 'story' ? [T('lvls', r.extra), T('deathsLb', r.deaths)] : [`${r.score} m`, mode === 'daily' ? T('tries', r.deaths) : T('runs', r.deaths)];
   const mine = () => {
     if (mode === 'story') { let lv = 0, de = 0; for (let i = 0; i < 100; i++) { const l = d.lv[i]; if (l && l.done) { lv++; de += l.best; } } return { name: d.name, score: lv * 100000 - de, deaths: de, extra: lv, player_id: d.pid }; }
     if (mode === 'daily') { const x = d.st.daily[today()] || { best: 0, tries: 0 }; return { name: d.name, score: x.best, deaths: x.tries, player_id: d.pid }; }
@@ -2253,23 +2433,25 @@ async function loadLb(mode) {
     const e = document.createElement('div'); e.className = 'lr' + (r.player_id === d.pid ? ' me' : '');
     const [a, b] = fmt(r);
     e.innerHTML = `<span class="rk">${rk}</span><span class="nm"></span><span class="sc">${a}</span><span class="de">${b}</span>`;
-    e.querySelector('.nm').textContent = r.name; list.appendChild(e);
+    e.querySelector('.nm').textContent = r.name || T('you'); list.appendChild(e);
   };
-  info.textContent = mode === 'story' ? 'Rang : niveaux terminés, puis le moins de morts (meilleur essai par niveau).' : mode === 'daily' ? `Défi du ${today().split('-').reverse().join('/')} : même parcours pour tout le monde.` : 'Plus longue distance en une course.';
-  if (!LB.online()) { info.textContent += ' Classement mondial pas encore activé : tes scores seulement.'; row(mine(), '—'); return; }
-  info.textContent += ' Chargement…';
+  $('lbName').classList.toggle('off', !(LB.online() && !d.name));
+  info.textContent = mode === 'story' ? T('lbStory') : mode === 'daily' ? T('lbDaily', LANG === 'fr' ? today().split('-').reverse().join('/') : today()) : T('lbEndless');
+  if (!LB.online()) { info.textContent += T('lbOffline'); row(mine(), '—'); return; }
+  const base = info.textContent; info.textContent = base + T('lbLoading');
   const rows = await LB.top(mode, day, 50);
   if (lbMode !== mode) return;
-  info.textContent = info.textContent.replace(' Chargement…', '');
-  if (!rows) { info.textContent += ' Connexion impossible.'; row(mine(), '—'); return; }
+  info.textContent = base;
+  if (!rows) { info.textContent += T('lbError'); row(mine(), '—'); return; }
   rows.forEach((r, i) => row(r, i + 1));
   if (!rows.some(r => r.player_id === d.pid)) { const me = mine(); if (me.score > 0) { const rk = await LB.rank(mode, day, me.score); row(me, rk || '—'); } }
-  if (!rows.length) info.textContent += ' Personne encore : à toi de jouer.';
+  if (!rows.length) info.textContent += T('lbEmpty');
 }
 
 function refreshToggles() {
   const s = D().set;
-  document.querySelectorAll('.tog,.tog2').forEach(b => { const k = b.dataset.s; b.classList.toggle('on', !!s[k]); b.textContent = (b.classList.contains('tog2') ? (k === 'music' ? 'MUSIQUE ' : 'SONS ') : '') + (s[k] ? 'ON' : 'OFF'); });
+  document.querySelectorAll('.tog,.tog2').forEach(b => { const k = b.dataset.s; b.classList.toggle('on', !!s[k]); b.textContent = (b.classList.contains('tog2') ? (k === 'music' ? T('musicTog') : T('sfxTog')) : '') + (s[k] ? T('on') : T('off')); });
+  $('setLang').textContent = LANG === 'fr' ? 'FRANÇAIS' : 'ENGLISH';
 }
 function buildSet() { $('setName').value = D().name; $('setVol').value = D().set.vol; refreshToggles(); }
 function applySettings() { const s = D().set; Snd.S.music = s.music; Snd.S.sfx = s.sfx; Snd.setVol(s.vol); if (!s.music) Snd.stop(); }
@@ -2279,7 +2461,7 @@ async function share(text) {
   const url = location.href.split('#')[0].split('?')[0];
   D().st.shares++; Save.save(); checkAch();
   try { if (navigator.share) { await navigator.share({ title: 'BoltBall', text, url }); return; } } catch (e) { return; }
-  try { await navigator.clipboard.writeText(text + ' ' + url); toastMsg('Copié dans le presse-papier'); } catch (e) { }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toastMsg(T('copied')); } catch (e) { }
 }
 function toastMsg(m) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = '<div class="t"></div>'; el.querySelector('.t').textContent = m; $('toasts').appendChild(el); setTimeout(() => el.classList.add('out'), 1800); setTimeout(() => el.remove(), 2200); }
 
@@ -2293,13 +2475,13 @@ addEventListener('pointerup', ptrEnd); addEventListener('pointercancel', ptrEnd)
 const JUMP_KEYS = ['Space', 'ArrowUp', 'KeyW', 'KeyZ'];
 addEventListener('keydown', e => {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') { if (e.key === 'Enter' && document.activeElement.id === 'inp') $('bName').click(); return; }
+  if (Portal.busy()) return;
   if (JUMP_KEYS.includes(e.code)) {
     e.preventDefault(); if (e.repeat) return; Snd.unlock();
     Inp.key = true; updDown();
     if (Game.state === 'play') pressStart();
-    else if (Game.state === 'over') restart();
     else if (Game.state === 'clear' && Game.clearT > .45) goNext();
-  } else if (e.code === 'KeyR' && !e.repeat) { if (['play', 'dying', 'over', 'pause'].includes(Game.state)) restart(true); }
+  } else if (e.code === 'KeyR' && !e.repeat) { if (['play', 'dying', 'pause'].includes(Game.state)) restart(true); }
   else if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) { if (['play', 'count', 'dying'].includes(Game.state)) pause(); else if (Game.state === 'pause') resume(); }
 });
 addEventListener('keyup', e => { if (JUMP_KEYS.includes(e.code)) { Inp.key = false; updDown(); } });
@@ -2308,41 +2490,46 @@ addEventListener('resize', resize);
 
 // boutons
 $('pbtn').addEventListener('pointerdown', e => { e.stopPropagation(); pause(); });
+function cleanName(v) { return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9ÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ _-]/g, '').slice(0, 12).trim(); }
+// Envoie au classement tous les records déjà faits, dès qu'un pseudo existe
+function submitAll() {
+  const d = D(), dd = d.st.daily[today()];
+  if (d.st.endBest > 0) LB.submit('endless', 'all', d.st.endBest, d.st.endRuns);
+  if (dd && dd.best > 0) LB.submit('daily', today(), dd.best, dd.tries);
+  if (Object.values(d.lv).some(l => l && l.done)) submitStory();
+}
+function setName(v) { const n = cleanName(v); if (!n) return false; D().name = n; Save.save(); submitAll(); return true; }
 $('bName').onclick = () => {
-  const v = $('inp').value.trim().toUpperCase().replace(/[^A-Z0-9ÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ _-]/g, '');
-  if (!v) { $('inp').placeholder = 'PSEUDO REQUIS'; return; }
-  D().name = v; Save.save(); Snd.unlock(); openScr('home');
+  if (!setName($('inp').value)) { $('inp').placeholder = T('nameNeeded'); return; }
+  $('inp').blur(); setTimeout(() => loadLb(lbMode), 600);
 };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { Snd.unlock(); openScr(b.dataset.go); });
 $('bResume').onclick = resume;
 $('bRestart').onclick = () => { showScr(null); Game.state = 'play'; restart(); };
 $('bPractice').onclick = () => startStory(Game.lvl, !Game.practice);
 $('bQuit').onclick = quitToMenu;
-$('bRetry').onclick = () => startStory(Game.lvl, false);
-$('bMenu1').onclick = () => { quitToMenu(); openScr('story'); };
-$('bMenu2').onclick = quitToMenu;
-$('bAgain').onclick = () => startEndless(Game.mode === 'daily');
-$('s-over').addEventListener('pointerdown', e => { if (e.target === $('s-over')) startEndless(Game.mode === 'daily'); });
-$('bShare1').onclick = () => { const L = Game.L; share(`⚡ BoltBall : ${L.boss ? 'boss ' + L.name : 'niveau ' + L.name} terminé ${Game.deaths === 0 ? 'sans mourir' : 'en ' + Game.deaths + ' mort' + (Game.deaths > 1 ? 's' : '')}. Tu fais mieux ?`); };
-$('bShare3').onclick = () => Game.mode === 'story' ? share(`⚡ BoltBall : je suis au ${levelLabel(Game.L).toLowerCase()}. Tu fais mieux ?`) : share(`⚡ BoltBall : record ${Game.mode === 'daily' ? ((D().st.daily[Game.day] || {}).best || 0) + ' m au défi du jour' : D().st.endBest + ' m en Endless'}. Bats-moi !`);
-$('bShare2').onclick = () => share(`⚡ BoltBall : ${Game.lastRun ? Game.lastRun.m : 0} m ${Game.mode === 'daily' ? 'au défi du jour' : 'en Endless'}. Bats-moi !`);
+$('bShare3').onclick = () => Game.mode === 'story' ? share(T('shareLvl', levelLabel(Game.L).toLowerCase())) : Game.mode === 'daily' ? share(T('shareDaily', (D().st.daily[Game.day] || {}).best || 0)) : share(T('shareEnd', D().st.endBest));
 document.querySelectorAll('#collTabs button').forEach(b => b.onclick = () => { collF = b.dataset.f; document.querySelectorAll('#collTabs button').forEach(x => x.classList.toggle('on', x === b)); buildColl(); });
 document.querySelectorAll('#lbTabs button').forEach(b => b.onclick = () => loadLb(b.dataset.m));
 document.querySelectorAll('.tog,.tog2').forEach(b => b.onclick = () => { const s = D().set, k = b.dataset.s; s[k] = !s[k]; Save.save(); applySettings(); refreshToggles(); });
 $('setVol').oninput = e => { D().set.vol = +e.target.value; applySettings(); Save.save(); };
-$('setName').onchange = e => { const v = e.target.value.trim().toUpperCase(); if (v) { D().name = v; Save.save(); } };
+$('setName').onchange = e => { if (setName(e.target.value)) e.target.value = D().name; };
+$('setLang').onclick = () => { LANG = LANG === 'fr' ? 'en' : 'fr'; D().set.lang = LANG; Save.save(); applyLang(); refreshToggles(); Snd.sfx('click'); };
 let resetArm = 0;
 $('bReset').onclick = () => {
-  if (Date.now() - resetArm > 3000) { resetArm = Date.now(); $('bReset').textContent = 'SÛR ? TAPE ENCORE'; setTimeout(() => $('bReset').textContent = 'EFFACER MA PROGRESSION', 3000); return; }
-  Save.reset(); applySettings(); toastMsg('Progression effacée'); openScr('home');
+  if (Date.now() - resetArm > 3000) { resetArm = Date.now(); $('bReset').textContent = T('resetSure'); setTimeout(() => $('bReset').textContent = T('reset'), 3000); return; }
+  Save.reset(); applySettings(); toastMsg(T('resetDone')); openScr('home');
 };
 let logoTaps = 0;
 $('logo').onclick = () => { if (++logoTaps === 10) { D().fl.logo = 1; Save.save(); checkAch(); } };
 
 // ── DÉMARRAGE ────────────────────────────────────────────────────
 Save.load(); applySettings(); timeFlags(); Save.save();
+LANG = D().set.lang || detectLang(); applyLang();
 resize();
-if (D().name) openScr('home'); else { showScr('s-name'); }
+openScr('home');
+// Sur CrazyGames : SDK, et pseudo repris du compte du joueur s'il n'en a pas encore
+Portal.init(u => { if (!D().name && setName(u)) { if (!$('s-home').classList.contains('off')) buildHome(); } });
 checkAch();
 requestAnimationFrame(frame);
 addEventListener('pagehide', () => Save.save());

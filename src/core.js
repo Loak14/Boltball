@@ -235,12 +235,12 @@ function genStory(i, fix) {
   let phase2 = false;
   let x = c.q(c.B * 4), last = null, first = true;
   const fresh = Object.keys(NEWSIGN).find(t => UNLOCK[t] === i);
-  if (i === 0) L.obs.push({ t: 'sign', x: 60, txt: 'TAPE OU ESPACE : SAUT' });
-  if (i === 1) L.obs.push({ t: 'sign', x: 60, txt: 'MAINTIENS : SAUT PLUS HAUT' });
-  if (i === 2) L.obs.push({ t: 'sign', x: 60, txt: 'RE-TAPE EN L’AIR : DOUBLE SAUT' });
+  if (i === 0) L.obs.push({ t: 'sign', x: 60, key: 'tap', txt: 'TAPE OU ESPACE : SAUT' });
+  if (i === 1) L.obs.push({ t: 'sign', x: 60, key: 'hold', txt: 'MAINTIENS : SAUT PLUS HAUT' });
+  if (i === 2) L.obs.push({ t: 'sign', x: 60, key: 'double', txt: 'RE-TAPE EN L’AIR : DOUBLE SAUT' });
   while (x < len - c.B * 4) {
     let type = first && fresh ? fresh : pickChunk(rng, p.lvlEq, last, p.comboW);
-    if (first && fresh) L.obs.push({ t: 'sign', x: Math.round(x - c.B * 2.5), txt: NEWSIGN[fresh] });
+    if (first && fresh) L.obs.push({ t: 'sign', x: Math.round(x - c.B * 2.5), key: fresh, txt: NEWSIGN[fresh] });
     const res = CH[type](x, c);
     if (res.end > len - c.B * 2) break;
     L.obs.push(...res.obs); if (res.gaps) L.gaps.push(...res.gaps);

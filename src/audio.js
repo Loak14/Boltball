@@ -11,6 +11,7 @@ const Snd = (() => {
   const cache = new Map();       // clé -> { pr, buf }
   const BARS = 16, MUS_VOL = .55;
   const S = { music: true, sfx: true, vol: .8 };
+  let muted = false;
 
   function mkNoise(c) {
     const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0);
@@ -21,7 +22,7 @@ const Snd = (() => {
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
       ac = new AC();
-      master = ac.createGain(); master.gain.value = S.vol; master.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = muted ? 0 : S.vol; master.connect(ac.destination);
       mus = ac.createGain(); mus.gain.value = MUS_VOL; mus.connect(master);
       sfx = ac.createGain(); sfx.gain.value = .9; sfx.connect(master);
       noise = mkNoise(ac); A = ac; NZ = noise;
@@ -152,7 +153,9 @@ const Snd = (() => {
   return {
     S,
     unlock() { ctx(); },
-    setVol(v) { S.vol = v; if (master) master.gain.value = v; },
+    setVol(v) { S.vol = v; if (master && !muted) master.gain.value = v; },
+    // coupe tout le son (pendant une pub du portail)
+    mute(m) { muted = !!m; if (master) master.gain.value = muted ? 0 : S.vol; },
     // Prépare la boucle d'un niveau à l'avance (pendant l'écran de fin du précédent)
     prepare(seed, bpm, world, boss) { if (S.music && ac) entry(seed, bpm, world, boss); },
     start(seed, bpm, world, boss, offsetSec = 0) {

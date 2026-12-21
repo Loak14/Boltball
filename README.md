@@ -9,6 +9,8 @@ Die and retry à une touche. Fichier à déployer : `index.html` (autonome).
 - `src/achievements.js` : les 105 exploits et leurs skins
 - `src/coins.js` : 3 éclairs par niveau, générés par le solveur sur une trajectoire gagnante
 - `src/save.js` : sauvegarde locale + classement Supabase (LB_URL / LB_KEY)
+- `src/i18n.js` : textes anglais et français (anglais par défaut, français si l'appareil est en français)
+- `src/portal.js` : SDK CrazyGames, chargé seulement sur CrazyGames ou avec `?sdk=crazygames`
 - `src/game.js` : boucle, rendu, écrans
 - `tools/solve.js` : solveur qui vérifie que chaque niveau est faisable
 - `tools/build.py` : assemble `src/` en `index.html`
