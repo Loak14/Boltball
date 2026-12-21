@@ -517,11 +517,19 @@ function tick() {
 function tutGate(L, P) {
   const s = L.steps[Game.tutI];
   if (!s) return false;
+  // entre l'explication et le bon moment, les taps réflexes sont ignorés
+  if (s.k !== 'info' && !Game.tutWait && Inp.queued) Inp.queued = false;
   if (s.k === 'air') { if (P.air === 0 || (P.onG && P.x > 3200)) { Game.tutI++; return false; } if (P.onG || P.vy < 1.2) return false; }
+  else if (s.k === 'info') { if (P.x < s.x) return false; }
   else { if (P.x < s.x) return false; if (!P.onG) { Game.tutI++; return false; } }
-  if (Inp.queued) { Game.tutI++; Game.tutWait = null; return false; }
-  if (!Game.tutWait) Snd.sfx('click');
-  Game.tutWait = s; Game.px = P.x; Game.py = P.y;
+  if (!Game.tutWait) { Snd.sfx('click'); Game.tutWait = s; Game.tutAt = performance.now(); Inp.queued = false; }
+  const ready = performance.now() - Game.tutAt > (s.k === 'info' ? 900 : 350);
+  if (Inp.queued && ready) {
+    Game.tutI++; Game.tutWait = null;
+    if (s.k === 'info') { Inp.queued = false; Inp.ptr = 0; Inp.key = false; updDown(); }
+    return false;
+  }
+  Inp.queued = false; Game.px = P.x; Game.py = P.y;
   return true;
 }
 function drawTut(rx, ry, tm) {
@@ -531,13 +539,17 @@ function drawTut(rx, ry, tm) {
   cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
   if (w) {
     cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(rx - PXV - 80, -800, VWV + 160, VH + 1600);
-    cx.strokeStyle = `rgba(255,216,74,${.5 + .5 * pul})`; cx.lineWidth = 4; cx.beginPath(); cx.arc(rx, ry, PR + 14 + pul * 8, 0, TAU); cx.stroke();
+    if (w.k !== 'info') { cx.strokeStyle = `rgba(255,216,74,${.5 + .5 * pul})`; cx.lineWidth = 4; cx.beginPath(); cx.arc(rx, ry, PR + 14 + pul * 8, 0, TAU); cx.stroke(); }
   }
-  const big = w ? T(w.k === 'tap' ? 'tTap' : w.k === 'hold' ? 'tHold' : 'tAir') : T('tKeep');
-  const sub = w ? T(w.k === 'tap' ? 'tTapS' : w.k === 'hold' ? 'tHoldS' : 'tAirS') : '';
+  const info = w && w.k === 'info', key = info ? { tap: 'iTap', hold: 'iHold', dj: 'iDj' }[w.m] : w ? (w.k === 'tap' ? 'tTap' : w.k === 'hold' ? 'tHold' : 'tAir') : '';
+  const big = w ? T(key) : T('tKeep'), sub = w ? T(key + 'S') : '';
   cx.font = `900 ${Math.round(46 + pul * 6)}px "Exo 2","Arial Black",Arial`;
   cx.lineWidth = 7; cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.strokeText(big, cxm, 200); cx.fillStyle = '#ffd84a'; cx.fillText(big, cxm, 200);
-  if (sub) { cx.font = '900 17px "Exo 2","Arial Black",Arial'; cx.lineWidth = 5; cx.strokeText(sub, cxm, 242); cx.fillStyle = '#fff'; cx.fillText(sub, cxm, 242); }
+  if (sub) { cx.font = '900 17px "Exo 2","Arial Black",Arial'; while (cx.measureText(sub).width > VWV * .94 && parseInt(cx.font) > 11) cx.font = `900 ${parseInt(cx.font) - 1}px "Exo 2","Arial Black",Arial`; cx.lineWidth = 5; cx.strokeText(sub, cxm, 242); cx.fillStyle = '#fff'; cx.fillText(sub, cxm, 242); }
+  if (info) {
+    cx.font = '900 14px "Exo 2","Arial Black",Arial'; cx.lineWidth = 4; cx.strokeText(T('iWait'), cxm, 272); cx.fillStyle = '#ff9aa8'; cx.fillText(T('iWait'), cxm, 272);
+    if (performance.now() - Game.tutAt > 900) { cx.globalAlpha = .55 + .45 * pul; cx.font = '900 15px "Exo 2","Arial Black",Arial'; cx.strokeText(T('iGo'), cxm, 304); cx.fillStyle = '#fff'; cx.fillText(T('iGo'), cxm, 304); cx.globalAlpha = 1; }
+  }
 }
 
 function dust(x, y, n, s) {

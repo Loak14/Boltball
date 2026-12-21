@@ -10,7 +10,8 @@ const GRAV = .58, JV = 13.5, JV2 = 12.6, JCUT = .45, MAXVY = 22, PADV = 17;
 const COYOTE = 6, BUFFER = 8, ORB_R = 14, SPK_H = 28, WALL_W = 22;
 const METER = 20; // 1 mètre = 20 unités
 // points d'arrêt du tutoriel (validés par simulation : fenêtres de 50 à 110 unités autour de x)
-const TUT_STEPS = [{ k: 'tap', x: 578 }, { k: 'hold', x: 1680 }, { k: 'hold', x: 2990, dj: 1 }, { k: 'air' }];
+// info = arrêt d'explication avant l'obstacle (le tap ne fait que reprendre), puis arrêt d'action au bon moment
+const TUT_STEPS = [{ k: 'info', m: 'tap', x: 318 }, { k: 'tap', x: 578 }, { k: 'info', m: 'hold', x: 1420 }, { k: 'hold', x: 1680 }, { k: 'info', m: 'dj', x: 2750 }, { k: 'hold', x: 2990, dj: 1 }, { k: 'air' }];
 
 function rngOf(seed) {
   let a = seed >>> 0;
