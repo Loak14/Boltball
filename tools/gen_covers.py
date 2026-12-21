@@ -11,7 +11,7 @@ OVERLAY = """([w, h, tag]) => {
   const d = document.createElement('div'); d.id = '__ov';
   d.style.cssText = `position:fixed;left:0;right:0;top:${Math.round(h * (h > w ? .12 : .06))}px;text-align:center;pointer-events:none;z-index:99`;
   const mark = document.querySelector('#logo .mark').outerHTML.replaceAll('lgB', 'lgC');
-  d.innerHTML = `<div class="logo" style="font-size:${fs}px;justify-content:center">${mark}<div><span>BOLT</span>BALL</div></div>` +
+  d.innerHTML = `<div class="logo" style="font-size:${fs}px;justify-content:center">${mark}<div><span>MEOW</span>BALL</div></div>` +
     (tag ? `<div style="font:italic 900 ${Math.round(fs * .2)}px var(--disp);color:#ffd84a;letter-spacing:.3em;margin-top:${Math.round(fs * .14)}px;text-shadow:0 3px 10px rgba(0,0,0,.8)">DIE · RETRY · DOMINATE</div>` : '');
   document.body.appendChild(d);
 }"""
@@ -27,7 +27,7 @@ async def scene(b, w, h, lvl, tick, cam, overlay=True, tag=True, hud=False):
     if not hud: await pg.evaluate("() => document.getElementById('hud').classList.add('off')")
     else: await pg.evaluate("() => { document.getElementById('hud').classList.remove('off'); hud(); }")
     await pg.evaluate("() => __draw(12.3)")
-    if overlay: await pg.evaluate("() => { Game.coins = 7; __draw(12.3); }"); await pg.evaluate(OVERLAY, [w, h, tag]); await pg.evaluate('document.fonts.ready')
+    if overlay: await pg.evaluate("() => { Game.coins = 7; Game.spin = -0.25; __draw(12.3); }"); await pg.evaluate(OVERLAY, [w, h, tag]); await pg.evaluate('document.fonts.ready')
     await pg.wait_for_timeout(150)
     return ctx, pg, errs
 
@@ -57,13 +57,10 @@ async def main():
 
         # icône : le symbole de la marque (balle de feu + éclair + traits de vitesse) sur fond Void
         ctx = await b.new_context(viewport={'width': 512, 'height': 512}); pg = await ctx.new_page()
-        await pg.set_content("""<body style="margin:0;background:#0b0712"><svg width="512" height="512" viewBox="0 0 512 512">
-<defs><radialGradient id="bg" cx="55%" cy="50%" r="60%"><stop offset="0" stop-color="#3a0610"/><stop offset="1" stop-color="#0b0712"/></radialGradient>
-<radialGradient id="b" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#FFE3A3"/><stop offset=".45" stop-color="#FF3D1F"/><stop offset="1" stop-color="#7A0012"/></radialGradient></defs>
-<rect width="512" height="512" fill="url(#bg)"/>
-<g transform="translate(36 56) scale(1.9)"><rect x="8" y="60" width="62" height="13" rx="6.5" fill="#FF6A3D" opacity=".35"/><rect x="0" y="93" width="82" height="13" rx="6.5" fill="#FF6A3D" opacity=".7"/><rect x="16" y="126" width="56" height="13" rx="6.5" fill="#FF6A3D" opacity=".35"/>
-<circle cx="140" cy="100" r="80" fill="url(#b)"/><ellipse cx="110" cy="64" rx="30" ry="13" transform="rotate(-32 110 64)" fill="#fff" opacity=".32"/>
-<path d="M161 18 91 110h43l-22 72 77-100h-43z" fill="#FFD84A" stroke="#1A0A05" stroke-width="6" stroke-linejoin="round"/></g></svg></body>""")
+        mark = (pathlib.Path(__file__).resolve().parent.parent / 'brand' / 'mark.svg').read_text()
+        await pg.set_content("""<body style="margin:0;background:radial-gradient(circle at 56% 52%,#4a0a18,#0b0712 70%);width:512px;height:512px;position:relative;overflow:hidden">
+<svg width="512" height="512" style="position:absolute;inset:0"><g fill="#FF6A3D"><rect x="36" y="190" width="120" height="22" rx="11" opacity=".35"/><rect x="18" y="250" width="150" height="22" rx="11" opacity=".7"/><rect x="50" y="310" width="110" height="22" rx="11" opacity=".35"/></g></svg>
+<div style="position:absolute;left:118px;top:70px;width:370px;height:370px">""" + mark.replace('<svg ', '<svg width="370" height="370" ') + "</div></body>")
         await pg.screenshot(path=str(OUT / 'icon-512.png')); await ctx.close(); print('icon ok')
 
         # captures de gameplay réelles, avec l'interface du jeu

@@ -1,14 +1,14 @@
-# BoltBall, store listing
+# Meowball, store listing
 
 ## English
 
-**Title:** BoltBall
+**Title:** Meowball
 
 **Short description (≈80 characters):**
-One-tap die and retry. 100 brutal levels, endless mode, 100 skins to earn.
+One-tap die and retry with a cat. 100 brutal levels, endless mode, 100 looks.
 
 **Description:**
-BoltBall is a hardcore one-tap runner. Your ball rolls on its own: you only decide when to jump.
+Meowball is a hardcore one-tap runner. Your cat sprints on its own and curls into a ball when it jumps: you only decide when.
 
 Spikes, saws, walls, moving platforms, jump pads and low ceilings, all synced to the music. You will die. A lot. Retry is instant, so every death teaches you the next jump.
 
@@ -17,7 +17,7 @@ Spikes, saws, walls, moving platforms, jump pads and low ceilings, all synced to
 - 3 hidden bolts in every level, placed on the riskiest lines
 - Endless mode: how far can you go as the speed keeps rising?
 - Daily run: the same track for every player, every day
-- 105 achievements, each unlocking a unique skin
+- 105 achievements, each unlocking a coat or a costume to mix and match
 - Practice mode with checkpoints for the hardest sections
 - Every level is verified beatable
 
@@ -27,7 +27,7 @@ Spikes, saws, walls, moving platforms, jump pads and low ceilings, all synced to
 - R: restart · Esc or P: pause
 
 **Genre / category:** Arcade, Skill, Platformer
-**Tags:** one button, hardcore, rage, rhythm, runner, platformer, skill, difficult, endless, die and retry, mobile
+**Tags:** cat, one button, hardcore, rage, rhythm, runner, platformer, skill, difficult, endless, die and retry, mobile
 **Orientation:** landscape and portrait (both supported)
 **Languages:** English, French (auto-detected, switchable in Settings)
 **Age:** everyone
@@ -36,13 +36,13 @@ Spikes, saws, walls, moving platforms, jump pads and low ceilings, all synced to
 
 ## Français
 
-**Titre :** BoltBall
+**Titre :** Meowball
 
 **Accroche (≈80 caractères) :**
-Die and retry à une touche. 100 niveaux impitoyables, Endless, 100 skins à gagner.
+Die and retry à une touche avec un chat. 100 niveaux impitoyables, Endless, 100 looks.
 
 **Description :**
-BoltBall est un runner hardcore à une seule touche. Ta balle avance toute seule : tu choisis seulement quand sauter.
+Meowball est un runner hardcore à une seule touche. Ton chat fonce tout seul et se roule en boule quand il saute : tu choisis seulement quand.
 
 Piques, scies, murs, plateformes mobiles, tremplins et plafonds bas, tous calés sur la musique. Tu vas mourir. Beaucoup. Le retry est instantané, alors chaque mort t'apprend le saut suivant.
 
@@ -51,7 +51,7 @@ Piques, scies, murs, plateformes mobiles, tremplins et plafonds bas, tous calés
 - 3 éclairs cachés dans chaque niveau, sur les trajectoires les plus risquées
 - Mode Endless : jusqu'où iras-tu pendant que la vitesse augmente ?
 - Défi du jour : le même parcours pour tous les joueurs, chaque jour
-- 105 exploits, chacun débloque un skin unique
+- 105 exploits, chacun débloque un pelage ou un costume, à combiner
 - Mode entraînement avec points de passage pour les passages les plus durs
 - Chaque niveau est vérifié faisable
 
@@ -61,7 +61,7 @@ Piques, scies, murs, plateformes mobiles, tremplins et plafonds bas, tous calés
 - R : recommencer · Échap ou P : pause
 
 **Genre / catégorie :** Arcade, Adresse, Plateforme
-**Mots-clés :** une touche, hardcore, rage, rythme, runner, plateforme, adresse, difficile, endless, die and retry, mobile
+**Mots-clés :** chat, une touche, hardcore, rage, rythme, runner, plateforme, adresse, difficile, endless, die and retry, mobile
 
 ---
 

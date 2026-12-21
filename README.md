@@ -1,4 +1,4 @@
-# BoltBall
+# Meowball
 
 Die and retry à une touche. Fichier à déployer : `index.html` (autonome).
 
@@ -26,7 +26,9 @@ Exécuter `supabase-setup.sql` dans un projet Supabase, puis renseigner `LB_URL`
 
 ## Identité visuelle
 
-- Logo : balle de feu traversée par un éclair jaune + logotype BOLT (rouge #FF3344) BALL (#F4F1EC).
+- Héros : un chat noir et blanc qui court au sol et se roule en boule en l'air (`src/cat.js`). Hitbox ronde inchangée, physique identique.
+- Récompenses : chaque exploit débloque un pelage (60) ou un costume (45), combinables. Le type vient du motif de l'ancien skin, couleurs conservées.
+- Logo : chat roulé en boule (`brand/mark.svg`) + logotype MEOW (rouge #FF3344) BALL (#F4F1EC). La sauvegarde garde la clé `boltball_v2` pour ne perdre aucune progression.
 - Police : Exo 2 Black Italic, embarquée en base64 dans index.html au build (`src/fonts/`, licence OFL). Aucune requête externe, compatible Poki.
 - Couleurs : Bolt Red #FF3344, Volt Yellow #FFD84A, Ember #FF6A3D, Void #0B0712, Smoke #2E2638, Bone #F4F1EC.
 

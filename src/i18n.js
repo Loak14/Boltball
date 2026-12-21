@@ -37,7 +37,7 @@ const STR = {
   practiceOn: ['PRACTICE MODE', 'MODE ENTRAÎNEMENT'], practiceOff: ['LEAVE PRACTICE', 'QUITTER L’ENTRAÎNEMENT'],
   share: ['SHARE', 'PARTAGER'], menu: ['MENU', 'MENU'], musicTog: ['MUSIC ', 'MUSIQUE '], sfxTog: ['SOUNDS ', 'SONS '], on: ['ON', 'ON'], off: ['OFF', 'OFF'],
   // skins
-  all: ['ALL', 'TOUS'], unlocked: ['UNLOCKED', 'DÉBLOQUÉS'], todo: ['TO DO', 'À FAIRE'], starter: ['Starter skin', 'Skin de départ'],
+  all: ['ALL', 'TOUS'], unlocked: ['UNLOCKED', 'DÉBLOQUÉS'], todo: ['TO DO', 'À FAIRE'], starter: ['Starter coat', 'Pelage de départ'], noCos: ['No costume', 'Sans costume'], coats: ['COATS', 'PELAGES'], costumes: ['COSTUMES', 'COSTUMES'],
   secret: ['Secret achievement', 'Exploit secret'], achUnlocked: ['ACHIEVEMENT · SKIN UNLOCKED', 'EXPLOIT · SKIN DÉBLOQUÉ'],
   tryAd: ['▶ TRY', '▶ ESSAYER'], trying: ['TRYING', 'À L’ESSAI'], trialOn: ['Skin on trial until you close the game', 'Skin à l’essai jusqu’à la fermeture du jeu'],
   adFail: ['No video available right now', 'Pas de vidéo disponible pour le moment'],
@@ -59,9 +59,9 @@ const STR = {
   reset: ['RESET MY PROGRESS', 'EFFACER MA PROGRESSION'], resetSure: ['SURE? TAP AGAIN', 'SÛR ? TAPE ENCORE'], resetDone: ['Progress erased', 'Progression effacée'],
   copied: ['Copied to clipboard', 'Copié dans le presse-papier'],
   // partage
-  shareLvl: ['⚡ BoltBall: I’m at {0}. Can you beat me?', '⚡ BoltBall : je suis au {0}. Tu fais mieux ?'],
-  shareEnd: ['⚡ BoltBall: {0} m in Endless. Beat that!', '⚡ BoltBall : record {0} m en Endless. Bats-moi !'],
-  shareDaily: ['⚡ BoltBall: {0} m on today’s daily run. Beat that!', '⚡ BoltBall : {0} m au défi du jour. Bats-moi !'],
+  shareLvl: ['🐾 Meowball: I’m at {0}. Can you beat me?', '🐾 Meowball : je suis au {0}. Tu fais mieux ?'],
+  shareEnd: ['🐾 Meowball: {0} m in Endless. Beat that!', '🐾 Meowball : record {0} m en Endless. Bats-moi !'],
+  shareDaily: ['🐾 Meowball: {0} m on today’s daily run. Beat that!', '🐾 Meowball : {0} m au défi du jour. Bats-moi !'],
 };
 function T(k, ...a) {
   const e = STR[k]; if (!e) return k;
@@ -123,7 +123,7 @@ const ACH_EN = {
 };
 const achName = a => LANG === 'fr' || !ACH_EN[a.id] ? a.n : ACH_EN[a.id][0];
 const achDesc = a => LANG === 'fr' || !ACH_EN[a.id] ? a.d : ACH_EN[a.id][1];
-const skinName = sk => sk.id === 'base' ? 'BOLT' : (LANG === 'fr' || !ACH_EN[sk.id] ? sk.n : ACH_EN[sk.id][0]);
+const skinName = sk => sk.id === 'base' ? 'MEOW' : sk.id === 'none' ? (LANG === 'fr' ? 'AUCUN' : 'NONE') : (LANG === 'fr' || !ACH_EN[sk.id] ? sk.n : ACH_EN[sk.id][0]);
 
 // Textes fixes de la page : <… data-t="clé"> et <input data-tp="clé"> pour le texte indicatif
 function applyLang() {

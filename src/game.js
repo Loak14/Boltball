@@ -34,7 +34,14 @@ const Inp = { down: false, queued: false };
 
 // ── OUTILS ───────────────────────────────────────────────────────
 function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
-function curSkin() { return skinById(Game.trialSkin || Save.d.skin); }
+function curSkin() { // pelage
+  const t = Game.trialSkin && skinById(Game.trialSkin); if (t && kindOf(t) === 'coat') return t;
+  const s = skinById(Save.d.skin); return s.id !== 'base' && kindOf(s) === 'coat' ? s : BASE_COAT;
+}
+function curCos() { // costume
+  const t = Game.trialSkin && skinById(Game.trialSkin); if (t && kindOf(t) === 'cos') return t;
+  const s = Save.d.cos && skinById(Save.d.cos); return s && s.id !== 'base' && kindOf(s) === 'cos' ? s : NO_COS;
+}
 function W0() { return WORLDS[Game.L ? Game.L.w : 0] || WORLDS[0]; }
 const D = () => Save.d;
 
@@ -247,9 +254,9 @@ function drawObs(o, t, Wd, top, tm, P) {
   }
 }
 
-function drawBall(x, y, sk, tm, spin, sx = 1, sy = 1, alpha = 1, r = PR) {
+function drawBall(x, y, sk, tm, spin, sx = 1, sy = 1, alpha = 1, r = PR, curl = 1, ph = 0) {
   cx.save(); cx.globalAlpha = alpha; cx.translate(x, y); cx.scale(sx, sy);
-  drawSkin(cx, sk, r, tm, spin);
+  drawCat(cx, sk, curCos(), r, tm, spin, curl, ph);
   cx.restore();
 }
 
@@ -316,14 +323,14 @@ function render(tm) {
   cx.globalAlpha = 1;
   if (st === 'dying' || st === 'over') {
     if (Game.hit > 0) { // arrêt sur image : la balle s'écrase en blanc
-      drawBall(P.x, P.y, sk, tm, Game.spin, 1.25, 1.25);
+      drawBall(P.x, P.y, sk, tm, Game.spin, 1.25, 1.25, 1, PR, P.onG ? 0 : 1, P.x * .11);
       cx.fillStyle = 'rgba(255,255,255,.85)'; cx.beginPath(); cx.arc(P.x, P.y, PR * 1.3, 0, TAU); cx.fill();
     } else if (Game.dieAge < .3) { // onde de choc
       const q = Game.dieAge / .3;
       cx.strokeStyle = `rgba(255,255,255,${.7 * (1 - q)})`; cx.lineWidth = 5 * (1 - q) + 1;
       cx.beginPath(); cx.arc(P.x, P.y, PR + q * 90, 0, TAU); cx.stroke();
     }
-  } else drawBall(rx, ry, sk, tm, Game.spin, Game.sx, Game.sy);
+  } else drawBall(rx, ry, sk, tm, Game.spin, Game.sx, Game.sy, 1, PR, P.onG ? 0 : 1, rx * .11);
   for (const p of Game.parts) { cx.globalAlpha = Math.max(0, Math.min(1, p.a)); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, TAU); cx.fill(); }
   cx.globalAlpha = 1;
   // textes flottants
@@ -353,8 +360,8 @@ function drawMenuBg(tm) {
   drawSil(w, camX);
   cx.fillStyle = Wd.gr; cx.fillRect(-OX / SC, G, VWV + 2 * OX / SC, (H - OY) / SC - G + 10);
   cx.fillStyle = Wd.ed; cx.fillRect(-OX / SC, G, VWV + 2 * OX / SC, 3);
-  const bx = PXV + 40, by = G - PR - Math.abs(Math.sin(tm * 3)) * 70;
-  drawBall(bx, by, curSkin(), tm, tm * 6);
+  const hop = Math.sin(tm * 1.6), bx = PXV + 40, by = G - PR - Math.max(0, hop) * 80;
+  drawBall(bx, by, curSkin(), tm, tm * 6, 1, 1, 1, PR, hop > .08 ? 1 : 0, tm * 14);
 }
 
 // ── REPLAY DES MORTS (fin de niveau) ─────────────────────────────
@@ -369,9 +376,9 @@ function renderReplay(tm) {
   cx.save(); cx.translate(-camX, 0);
   for (const r of Game.rec) {
     if (t <= r.n) {
-      const y = r.ys[Math.max(0, t - 1)] / 4;
-      if (r.win) drawBall(x, y, sk, tm, t * L.sp * .034);
-      else drawBall(x, y, sk, tm, t * L.sp * .034, 1, 1, .32, PR * .9);
+      const y = r.ys[Math.max(0, t - 1)] / 4, gr = Math.abs(y - r.ys[Math.max(0, t - 2)] / 4) < .01 ? 0 : 1;
+      if (r.win) drawBall(x, y, sk, tm, t * L.sp * .034, 1, 1, 1, PR, gr, x * .11);
+      else drawBall(x, y, sk, tm, t * L.sp * .034, 1, 1, .32, PR * .9, gr, x * .11);
     } else if (!r.win && t - r.n < 25) {
       const y = r.ys[r.n - 1] / 4, xx = L.sp * r.n, a = 1 - (t - r.n) / 25;
       cx.strokeStyle = rgba(sk.c[1].length === 7 ? sk.c[1] : '#ff3333', a); cx.lineWidth = 3;
@@ -749,8 +756,10 @@ function checkAch() {
 }
 function skinCanvas(sk, px, locked) {
   const c = document.createElement('canvas'); c.width = c.height = px * 2;
-  const g = c.getContext('2d'); g.translate(px, px); g.scale(px / 40, px / 40);
-  drawSkin(g, sk, 22, 0.6, 0.4);
+  const g = c.getContext('2d'); g.translate(px * 1.04, px * 1.12); g.scale(px / 40, px / 40);
+  if (sk.id === 'none') catPreview(g, curSkin(), NO_COS, 19, 0.6);
+  else if (kindOf(sk) === 'cos') { g.translate(-6, 10); catPortrait(g, curSkin(), sk, 20, 0.6); }
+  else catPreview(g, sk, NO_COS, 19, 0.6);
   return c;
 }
 const toastQ = []; let toastLive = 0;
@@ -798,7 +807,7 @@ function buildHome() {
   $('mDaily').textContent = dd ? (dd.tries > 1 ? T('dailyToday', dd.best, dd.tries) : T('dailyToday1', dd.best)) : T('dailyNew');
   $('mColl').textContent = `${Object.keys(d.ach).length}/${ACH.length}`;
   const c = $('homeSkin'), g = c.getContext('2d');
-  homeSkinTick = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 120, 120); g.translate(60, 60); drawSkin(g, curSkin(), 28, performance.now() / 1000, performance.now() / 300); };
+  homeSkinTick = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 120, 120); g.translate(64, 70); catPreview(g, curSkin(), curCos(), 26, performance.now() / 1000); };
 }
 let homeSkinTick = null;
 setInterval(() => { if (!$('s-home').classList.contains('off') && homeSkinTick) homeSkinTick(); }, 33);
@@ -831,23 +840,25 @@ function buildStory(ch) {
   $('chHint').textContent = T('starsHint');
 }
 
-let collF = 'all', collSel = null;
+let collF = 'all', collSel = null, collK = 'coat';
 function buildColl() {
   const d = D(), grid = $('collGrid'); grid.innerHTML = '';
   $('collCount').textContent = `${Object.keys(d.ach).length}/${ACH.length}`;
-  const items = [{ a: null, sk: BASE_SKIN }].concat(ACH.map(a => ({ a, sk: a.sk })));
+  document.querySelectorAll('#collKind button').forEach(b => b.classList.toggle('on', b.dataset.k === collK));
+  const items = [{ a: null, sk: collK === 'coat' ? BASE_COAT : NO_COS }].concat(ACH.filter(a => kindOf(a.sk) === collK).map(a => ({ a, sk: a.sk })));
+  const worn = collK === 'coat' ? curSkin().id : curCos().id;
   for (const { a, sk } of items) {
     const got = !a || !!d.ach[a.id];
     if (collF === 'got' && !got) continue; if (collF === 'todo' && got) continue;
     const trial = Game.trialSkin === sk.id;
-    const c = document.createElement('div'); c.className = 'cc' + (got || trial ? '' : ' lck') + (trial ? ' trial' : curSkin().id === sk.id ? ' on' : '');
+    const c = document.createElement('div'); c.className = 'cc' + (got || trial ? '' : ' lck') + (trial ? ' trial' : worn === sk.id ? ' on' : '');
     c.appendChild(skinCanvas(sk, 52));
     const tx = document.createElement('div');
     const pr = a && a.pr && !got ? a.pr(d) : null;
     const hidden = a && a.secret && !got;
     tx.innerHTML = `<div class="t"></div><div class="d"></div>${pr ? `<div class="pb"><i style="width:${Math.round(pr[0] / pr[1] * 100)}%"></i></div>` : ''}`;
     tx.querySelector('.t').textContent = hidden ? '???' : skinName(sk) + (trial ? ' · ' + T('trying') : '');
-    tx.querySelector('.d').textContent = !a ? T('starter') : hidden ? T('secret') : achDesc(a) + (pr ? ` (${pr[0]}/${pr[1]})` : '');
+    tx.querySelector('.d').textContent = !a ? T(collK === 'coat' ? 'starter' : 'noCos') : hidden ? T('secret') : achDesc(a) + (pr ? ` (${pr[0]}/${pr[1]})` : '');
     if (!got && !hidden && !trial && Portal.active() && collSel === sk.id) {
       const b = document.createElement('button'); b.className = 'try'; b.textContent = T('tryAd');
       b.onclick = ev => { ev.stopPropagation(); Portal.ad('rewarded', ok => { if (ok) { Game.trialSkin = sk.id; toastMsg(T('trialOn')); buildColl(); } else toastMsg(T('adFail')); }); };
@@ -855,7 +866,8 @@ function buildColl() {
     }
     c.appendChild(tx);
     if (!got && !hidden && !trial && Portal.active()) c.onclick = () => { collSel = sk.id; Snd.sfx('click'); buildColl(); };
-    if (got) c.onclick = () => { if (d.skin !== sk.id || Game.trialSkin) { Game.trialSkin = null; d.skin = sk.id; d.st.skinChanges++; Save.save(); Snd.sfx('star'); checkAch(); buildColl(); } };
+    const key = collK === 'coat' ? 'skin' : 'cos';
+    if (got) c.onclick = () => { if (worn !== sk.id || Game.trialSkin) { Game.trialSkin = null; d[key] = sk.id; d.st.skinChanges++; Save.save(); Snd.sfx('star'); checkAch(); buildColl(); } };
     grid.appendChild(c);
   }
 }
@@ -903,7 +915,7 @@ function applySettings() { const s = D().set; Snd.S.music = s.music; Snd.S.sfx =
 async function share(text) {
   const url = location.href.split('#')[0].split('?')[0];
   D().st.shares++; Save.save(); checkAch();
-  try { if (navigator.share) { await navigator.share({ title: 'BoltBall', text, url }); return; } } catch (e) { return; }
+  try { if (navigator.share) { await navigator.share({ title: 'Meowball', text, url }); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); toastMsg(T('copied')); } catch (e) { }
 }
 function toastMsg(m) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = '<div class="t"></div>'; el.querySelector('.t').textContent = m; $('toasts').appendChild(el); setTimeout(() => el.classList.add('out'), 1800); setTimeout(() => el.remove(), 2200); }
@@ -952,6 +964,7 @@ $('bRestart').onclick = () => { showScr(null); Game.state = 'play'; restart(); }
 $('bPractice').onclick = () => startStory(Game.lvl, !Game.practice);
 $('bQuit').onclick = quitToMenu;
 $('bShare3').onclick = () => Game.mode === 'story' ? share(T('shareLvl', levelLabel(Game.L).toLowerCase())) : Game.mode === 'daily' ? share(T('shareDaily', (D().st.daily[Game.day] || {}).best || 0)) : share(T('shareEnd', D().st.endBest));
+document.querySelectorAll('#collKind button').forEach(b => b.onclick = () => { collK = b.dataset.k; collSel = null; Snd.sfx('click'); buildColl(); });
 document.querySelectorAll('#collTabs button').forEach(b => b.onclick = () => { collF = b.dataset.f; document.querySelectorAll('#collTabs button').forEach(x => x.classList.toggle('on', x === b)); buildColl(); });
 document.querySelectorAll('#lbTabs button').forEach(b => b.onclick = () => loadLb(b.dataset.m));
 document.querySelectorAll('.tog,.tog2').forEach(b => b.onclick = () => { const s = D().set, k = b.dataset.s; s[k] = !s[k]; Save.save(); applySettings(); refreshToggles(); });
