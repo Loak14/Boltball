@@ -14,7 +14,7 @@ const Save = {
     return {
       v: 2, name: '', pid: 'p' + Math.random().toString(36).slice(2) + Date.now().toString(36),
       skin: 'base', ach: {}, lv: {}, fl: {},
-      set: { music: true, sfx: true, vol: .8, flash: true, shake: true, lang: '' },
+      set: { music: true, sfx: true, vol: .8, flash: true, shake: true, lang: '', eco: false, ecoAuto: false },
       st: { deaths: 0, dt: {}, jumps: 0, djumps: 0, orbs: 0, pads: 0, restarts: 0, pauses: 0, skinChanges: 0, playSec: 0,
         days: [], dailyDays: [], endRuns: 0, endDist: 0, endBest: 0, dailyBestEver: 0, daily: {}, shares: 0, practiceDone: 0, fastDeaths: 0 },
     };

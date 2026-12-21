@@ -64,7 +64,7 @@ const STR = {
   recNoName: ['New best! Pick a name in Leaderboard to rank worldwide', 'Nouveau record ! Choisis un pseudo dans Classement pour être classé'],
   // réglages
   sName: ['Name', 'Pseudo'], sMusic: ['Music', 'Musique'], sSfx: ['Sound effects', 'Effets sonores'], sVol: ['Volume', 'Volume'],
-  sFlash: ['Death flash', 'Flash à la mort'], sShake: ['Screen shake', 'Tremblement d’écran'], sLang: ['Language', 'Langue'],
+  sFlash: ['Death flash', 'Flash à la mort'], sShake: ['Screen shake', 'Tremblement d’écran'], sEco: ['Battery saver (smoother on slow phones)', 'Mode éco (plus fluide sur téléphone lent)'], ecoOn: ['Battery saver on: smoother on this phone (Settings)', 'Mode éco activé : plus fluide sur ce téléphone (Réglages)'], sLang: ['Language', 'Langue'],
   controls: ['Jump: tap, click, Space or ↑ · Hold = higher jump · R = restart · Esc = pause', 'Saut : tap, clic, Espace ou ↑ · Maintenir = saut plus haut · R = recommencer · Échap = pause'],
   reset: ['RESET MY PROGRESS', 'EFFACER MA PROGRESSION'], resetSure: ['SURE? TAP AGAIN', 'SÛR ? TAPE ENCORE'], resetDone: ['Progress erased', 'Progression effacée'],
   copied: ['Copied to clipboard', 'Copié dans le presse-papier'],

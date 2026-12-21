@@ -7,7 +7,7 @@ let DPRCAP = 2; // baisse automatiquement si l'appareil ne tient pas 60 images/s
 let W = 0, H = 0, DPR = 1, SC = 1, OX = 0, OY = 0, VWV = VW, PXV = PX;
 
 function resize() {
-  DPR = Math.min(DPRCAP, window.devicePixelRatio || 1);
+  DPR = Math.min(ECO ? 1.25 : DPRCAP, window.devicePixelRatio || 1);
   W = innerWidth; H = innerHeight;
   const cw = Math.round(W * DPR), ch = Math.round(H * DPR);
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; } // ne réalloue que si la taille change
@@ -334,7 +334,7 @@ function render(tm) {
     cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(0, 0, W, H);
     const n = Math.ceil(Game.countT / .5), f = (Game.countT / .5) % 1;
     cx.font = `900 ${Math.round(90 + 50 * f)}px "Exo 2","Arial Black",Arial`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.fillStyle = '#fff'; cx.shadowColor = '#ff3344'; cx.shadowBlur = 30; cx.fillText(String(Math.max(1, n)), W / 2, H * .42); cx.shadowBlur = 0;
+    cx.fillStyle = '#fff'; cx.shadowColor = '#ff3344'; cx.shadowBlur = ECO ? 0 : 30; cx.fillText(String(Math.max(1, n)), W / 2, H * .42); cx.shadowBlur = 0;
   }
 }
 
@@ -419,7 +419,9 @@ function perfWatch(raw) {
   if (PF.n < 150) return;
   const avg = PF.sum / PF.n, capped30 = PF.at30 > PF.n * .8;
   PF.n = 0; PF.sum = 0; PF.at30 = 0;
-  if (avg > .0205 && !capped30 && DPRCAP > 1.25 && (window.devicePixelRatio || 1) > 1.25) { DPRCAP = DPRCAP > 1.5 ? 1.5 : 1.25; resize(); }
+  // téléphone en économie d'énergie (bloqué à 30 i/s) ou trop lent : mode éco, appliqué au prochain essai pour ne pas saccader en pleine course
+  if ((capped30 || avg > .03) && !ECO && !D().set.ecoAuto) { D().set.ecoAuto = true; D().set.eco = true; Save.save(); Game.pendingRes = true; Game.ecoMsg = true; }
+  else if (avg > .0205 && !capped30 && DPRCAP > 1.25 && (window.devicePixelRatio || 1) > 1.25) { DPRCAP = DPRCAP > 1.5 ? 1.5 : 1.25; Game.pendingRes = true; }
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -555,10 +557,11 @@ function drawTut(rx, ry, tm) {
 }
 
 function dust(x, y, n, s) {
-  if (Game.parts.length > 140) return;
+  if (Game.parts.length > (ECO ? 50 : 140)) return; if (ECO) n = Math.ceil(n / 2);
   for (let i = 0; i < n; i++) Game.parts.push({ x: x + (Math.random() - .5) * 10, y: y - 1, vx: -Math.random() * s - .4, vy: -Math.random() * s * .45, r: 1.5 + Math.random() * 2.2, a: .5, c: '#ffffff', g: .04, f: 1.5 });
 }
 function burst(x, y, n, col, s = 6) {
+  if (ECO) n = Math.ceil(n / 2);
   for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 1 + Math.random() * s; Game.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, r: 2 + Math.random() * 4, a: 1, c: col }); }
 }
 
@@ -623,6 +626,7 @@ function begin(fromCp) {
       Game.t = t0;
     }
   }
+  if (Game.pendingRes) { Game.pendingRes = false; applySettings(); resize(); if (Game.ecoMsg) { Game.ecoMsg = false; toastMsg(T('ecoOn')); } }
   Game.spawnX = Game.P.x; Game.t0 = Game.t;
   if (L.tut) { Game.tutWait = null; Game.tutI = L.steps.findIndex(s => (s.x || 1e9) > Game.P.x + 1); if (Game.tutI < 0) Game.tutI = L.steps.length; if (L.steps[Game.tutI] && L.steps[Game.tutI].k === 'air') Game.tutI--; }
   L.ci = 0; L.gi = 0;
@@ -975,7 +979,7 @@ function refreshToggles() {
   $('setLang').textContent = LANG === 'fr' ? 'FRANÇAIS' : 'ENGLISH';
 }
 function buildSet() { $('setName').value = D().name; $('setVol').value = D().set.vol; refreshToggles(); }
-function applySettings() { const s = D().set; Snd.S.music = s.music; Snd.S.sfx = s.sfx; Snd.setVol(s.vol); if (!s.music) Snd.stop(); }
+function applySettings() { const s = D().set; if (ECO !== !!s.eco) { ECO = !!s.eco; resize(); } Snd.S.music = s.music; Snd.S.sfx = s.sfx; Snd.setVol(s.vol); if (!s.music) Snd.stop(); }
 
 // ── PARTAGE ──────────────────────────────────────────────────────
 async function share(text) {
@@ -1065,7 +1069,7 @@ $('logo').onclick = () => { if (++logoTaps === 10) { D().fl.logo = 1; Save.save(
 // ── DÉMARRAGE ────────────────────────────────────────────────────
 Save.load(); applySettings(); timeFlags(); Save.save();
 if (document.fonts) document.fonts.load('900 20px "Exo 2"').catch(() => {});
-LANG = D().set.lang || detectLang(); applyLang();
+LANG = D().set.lang || detectLang(); applyLang(); ECO = !!D().set.eco;
 resize();
 openScr('home');
 // Sur CrazyGames : SDK, et pseudo repris du compte du joueur s'il n'en a pas encore

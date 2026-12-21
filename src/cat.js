@@ -16,6 +16,7 @@ const COS_OF = {
   eyes: 'glasses', cyclops: 'monocle', smile: 'party', heart: 'hearts', broken: 'hearts', clock: 'tophat',
   radar: 'antenna', cog: 'antenna', wheel: 'antenna', spiky: 'mohawk', bolt: 'horns', cross: 'viking', target: 'aviator',
 };
+let ECO = false; // mode économie : moins de pixels, pas de flou lumineux, moins de particules
 const kindOf = sk => sk && COS_OF[sk.p] ? 'cos' : 'coat';
 // pelage de départ : chat noir et blanc (smoking)
 const BASE_COAT = { id: 'base', n: 'MEOW', p: 'grad', c: ['#f4f1ec', '#24212d', '#0c0b10'], tc: '#24212d', eye: '#ffd84a' };
@@ -116,7 +117,7 @@ function catCostume(c, cs, hr, t) {
       c.fillStyle = b; c.beginPath(); c.arc(0, -.95 * hr, .1 * hr, 0, TAU); c.fill();
       break;
     case 'halo':
-      c.strokeStyle = acc === a ? b : acc; c.lineWidth = hr * .14; c.shadowColor = c.strokeStyle; c.shadowBlur = hr * .6;
+      c.strokeStyle = acc === a ? b : acc; c.lineWidth = hr * .14; if (!ECO) { c.shadowColor = c.strokeStyle; c.shadowBlur = hr * .6; }
       c.beginPath(); c.ellipse(0, -1.45 * hr, .7 * hr, .2 * hr, 0, 0, TAU); c.stroke();
       break;
     case 'nurse':
@@ -174,7 +175,7 @@ function catCostume(c, cs, hr, t) {
     case 'antenna':
       c.strokeStyle = '#888'; c.lineWidth = hr * .1; c.beginPath(); c.arc(0, -.1 * hr, 1.02 * hr, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
       c.lineWidth = hr * .07; c.beginPath(); c.moveTo(.1 * hr, -1.05 * hr); c.lineTo(.2 * hr, -1.6 * hr); c.stroke();
-      c.fillStyle = acc === a ? b : acc; c.shadowColor = c.fillStyle; c.shadowBlur = hr * (.4 + .4 * Math.abs(Math.sin(t * 5)));
+      c.fillStyle = acc === a ? b : acc; if (!ECO) { c.shadowColor = c.fillStyle; c.shadowBlur = hr * (.4 + .4 * Math.abs(Math.sin(t * 5))); }
       c.beginPath(); c.arc(.2 * hr, -1.65 * hr, .16 * hr, 0, TAU); c.fill();
       break;
     case 'mohawk':
