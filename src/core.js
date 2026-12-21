@@ -9,6 +9,8 @@ const VW = 800, VH = 450, G = 370, PR = 16, PX = 180;
 const GRAV = .58, JV = 13.5, JV2 = 12.6, JCUT = .45, MAXVY = 22, PADV = 17;
 const COYOTE = 6, BUFFER = 8, ORB_R = 14, SPK_H = 28, WALL_W = 22;
 const METER = 20; // 1 mètre = 20 unités
+// points d'arrêt du tutoriel (validés par simulation : fenêtres de 50 à 110 unités autour de x)
+const TUT_STEPS = [{ k: 'tap', x: 578 }, { k: 'hold', x: 1680 }, { k: 'hold', x: 2990, dj: 1 }, { k: 'air' }];
 
 function rngOf(seed) {
   let a = seed >>> 0;
@@ -252,6 +254,27 @@ function genStory(i, fix) {
   return finalize(L);
 }
 
+
+// ── TUTORIEL (avant le 1-1) : 4 phases, une mécanique à la fois ─────
+// steps : points où le jeu se fige et attend l'action. k = tap | hold | air (re-tape en l'air)
+function genTutorial() {
+  const sp = 5.6, L = { mode: 'story', tut: true, i: 0, w: 0, boss: false, d: 0, sp, bpm: WORLDS[0].bpm, name: 'TUTORIAL', obs: [], gaps: [], spAt: () => sp };
+  const spk = (x, n) => L.obs.push({ t: 'spk', x, w: n * 22 });
+  const sign = (x, key) => L.obs.push({ t: 'sign', x, key, txt: '' });
+  // phase 1 : le saut simple
+  sign(120, 'tut1'); spk(620, 2); sign(780, 'solo'); spk(980, 2);
+  // phase 2 : maintenir pour sauter plus haut
+  sign(1240, 'tut2'); spk(1720, 8); sign(1950, 'solo'); spk(2260, 8);
+  // phase 3 : double saut au-dessus d'un grand trou
+  sign(2560, 'tut3'); L.gaps.push({ x: 3060, w: 340 }); sign(3470, 'solo'); L.gaps.push({ x: 3760, w: 340 });
+  // phase 4 : tout enchaîner
+  sign(4240, 'tut4'); spk(4640, 2); spk(4980, 8); L.gaps.push({ x: 5520, w: 340 });
+  L.len = 6200;
+  L.cps = [0, 1240, 2560, 4240];
+  L.steps = TUT_STEPS;
+  return finalize(L);
+}
+
 // ── ENDLESS (flux infini) ────────────────────────────────────────
 function endlessSp(x) { return 6.5 + 2.6 * Math.min(1, x / 40000) + 1 * clamp((x - 40000) / 60000, 0, 1); }
 function endlessD(x) { return Math.min(1, .25 + x / 25000); }
@@ -396,4 +419,4 @@ function step(L, P, t, press, down) {
   return ev;
 }
 
-if (typeof module !== 'undefined') module.exports = { VW, VH, G, PR, PX, METER, WORLDS, BOSS, UNLOCK, storyParams, genStory, newEndless, extendEndless, pruneEndless, endlessSp, newPlayer, clonePlayer, step, rngOf, hashStr, mplY, msawY };
+if (typeof module !== 'undefined') module.exports = { genTutorial, VW, VH, G, PR, PX, METER, WORLDS, BOSS, UNLOCK, storyParams, genStory, newEndless, extendEndless, pruneEndless, endlessSp, newPlayer, clonePlayer, step, rngOf, hashStr, mplY, msawY };

@@ -37,7 +37,11 @@ const STR = {
   practiceOn: ['PRACTICE MODE', 'MODE ENTRAÎNEMENT'], practiceOff: ['LEAVE PRACTICE', 'QUITTER L’ENTRAÎNEMENT'],
   share: ['SHARE', 'PARTAGER'], menu: ['MENU', 'MENU'], musicTog: ['MUSIC ', 'MUSIQUE '], sfxTog: ['SOUNDS ', 'SONS '], on: ['ON', 'ON'], off: ['OFF', 'OFF'],
   // skins
-  all: ['ALL', 'TOUS'], unlocked: ['UNLOCKED', 'DÉBLOQUÉS'], todo: ['TO DO', 'À FAIRE'], starter: ['Starter coat', 'Pelage de départ'], noCos: ['No costume', 'Sans costume'], coats: ['COATS', 'PELAGES'], costumes: ['COSTUMES', 'COSTUMES'],
+  all: ['ALL', 'TOUS'], unlocked: ['UNLOCKED', 'DÉBLOQUÉS'], todo: ['TO DO', 'À FAIRE'], starter: ['Starter coat', 'Pelage de départ'], tutorial: ['TUTORIAL', 'TUTORIEL'], tutSub: ['4 phases, one move at a time', '4 phases, une action à la fois'],
+  tTap: ['TAP!', 'TAPE !'], tTapS: ['a quick tap jumps over small spikes', 'un tap rapide passe les petites piques'],
+  tHold: ['HOLD!', 'MAINTIENS !'], tHoldS: ['keep your finger down to jump higher', 'garde le doigt appuyé pour sauter plus haut'],
+  tKeep: ['KEEP HOLDING…', 'GARDE APPUYÉ…'], tAir: ['TAP AGAIN!', 'RE-TAPE !'], tAirS: ['in the air: double jump', 'en l’air : double saut'],
+  tutDone: ['YOU’RE READY', 'TU ES PRÊT'], tutDoneS: ['now the real thing: level 1-1', 'place au vrai : niveau 1-1'], tutBtn: ['TUTORIAL', 'TUTORIEL'], playOn: ['PLAY', 'JOUER'], noCos: ['No costume', 'Sans costume'], coats: ['COATS', 'PELAGES'], costumes: ['COSTUMES', 'COSTUMES'],
   secret: ['Secret achievement', 'Exploit secret'], achUnlocked: ['ACHIEVEMENT · SKIN UNLOCKED', 'EXPLOIT · SKIN DÉBLOQUÉ'],
   tryAd: ['▶ TRY', '▶ ESSAYER'], trying: ['TRYING', 'À L’ESSAI'], trialOn: ['Skin on trial until you close the game', 'Skin à l’essai jusqu’à la fermeture du jeu'],
   adFail: ['No video available right now', 'Pas de vidéo disponible pour le moment'],
@@ -76,6 +80,8 @@ const BOSS_EN = ['THE WARDEN', 'THE KNOT', 'THE GREAT BLADE', 'LEVIATHAN', 'THE 
 const worldName = w => LANG === 'fr' ? WORLDS[w].n : WORLD_EN[w];
 const bossName = w => LANG === 'fr' ? BOSS[w] : BOSS_EN[w];
 const SIGN = {
+  tut1: ['PHASE 1 · TAP TO JUMP', 'PHASE 1 · TAPE POUR SAUTER'], tut2: ['PHASE 2 · HOLD = HIGHER JUMP', 'PHASE 2 · MAINTIENS = PLUS HAUT'],
+  tut3: ['PHASE 3 · DOUBLE JUMP', 'PHASE 3 · DOUBLE SAUT'], tut4: ['PHASE 4 · CHAIN IT ALL', 'PHASE 4 · ENCHAÎNE TOUT'], solo: ['YOUR TURN', 'À TOI'],
   tap: ['TAP OR SPACE: JUMP', 'TAPE OU ESPACE : SAUT'], hold: ['HOLD: HIGHER JUMP', 'MAINTIENS : SAUT PLUS HAUT'], double: ['TAP AGAIN IN THE AIR: DOUBLE JUMP', 'RE-TAPE EN L’AIR : DOUBLE SAUT'],
   spkL: ['LONG SPIKES: DOUBLE JUMP', 'LONGUES PIQUES : DOUBLE SAUT'], sawrow: ['SAWS IN A ROW', 'SCIES EN SÉRIE'], plt: ['PLATFORM: LAND ON IT', 'PLATEFORME : POSE-TOI DESSUS'],
   saw: ['SAW: JUMP OVER IT', 'SCIE : SAUTE PAR-DESSUS'], gap2: ['BIG GAP: DOUBLE JUMP', 'GRAND TROU : DOUBLE SAUT'], islands: ['ISLANDS: LAND PRECISELY', 'ÎLOTS : ATTERRIS PILE'],

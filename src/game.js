@@ -304,7 +304,7 @@ function render(tm) {
     cx.fillText(T('attempt', Game.attempt), Game.spawnX + 40, G - 180);
   }
   // éclairs à ramasser
-  if (L.mode === 'story') {
+  if (L.mode === 'story' && !L.tut) {
     const C = lvCoins(L.i), own = (D().lv[L.i] && D().lv[L.i].co) || 0;
     for (let i = 0; i < C.length / 2; i++) {
       if (Game.coins >> i & 1) continue;
@@ -340,6 +340,7 @@ function render(tm) {
     cx.lineWidth = 4; cx.strokeStyle = 'rgba(0,0,0,.7)'; cx.strokeText(q.txt, q.x, q.y); cx.fillStyle = q.col; cx.fillText(q.txt, q.x, q.y);
   }
   cx.globalAlpha = 1;
+  if (L.tut && st === 'play') drawTut(rx, ry, tm);
   cx.restore();
   drawSides();
   if (st === 'count') { // reprise après pause : 3, 2, 1
@@ -458,6 +459,7 @@ function frame(now) {
 
 function tick() {
   const L = Game.L, P = Game.P;
+  if (L.tut && tutGate(L, P)) return;
   const press = Inp.queued, down = Inp.down || Inp.queued;
   Inp.queued = false;
   Game.t++;
@@ -478,7 +480,7 @@ function tick() {
   if (ev === 'win') return win();
 
   // éclairs
-  if (L.mode === 'story') {
+  if (L.mode === 'story' && !L.tut) {
     const C = lvCoins(L.i);
     for (let i = 0; i < C.length / 2; i++) {
       if (Game.coins >> i & 1) continue;
@@ -492,7 +494,8 @@ function tick() {
     Game.passedBest = true; Snd.sfx('star'); pop(P.x + 30, P.y - 46, T('recBeaten'), '#ffd84a', 17);
   }
   // entraînement : checkpoint automatique
-  if (Game.practice && P.onG && Game.t - (Game.cp ? Game.cp.t : 0) >= 100) {
+  if (L.tut) { for (const c of L.cps) if (P.onG && P.x >= c && P.x < c + 40 && (!Game.cp || Game.cp.P.x < c)) { Game.cp = { P: clonePlayer(P), t: Game.t }; Game.cps.push(Game.cp); if (c > 0) Snd.sfx('cp'); } }
+  else if (Game.practice && P.onG && Game.t - (Game.cp ? Game.cp.t : 0) >= 100) {
     Game.cp = { P: clonePlayer(P), t: Game.t }; Game.cps.push(Game.cp); Snd.sfx('cp');
   }
   // endless : flux + changement de décor tous les 500 m
@@ -503,6 +506,33 @@ function tick() {
     if (L.gx < P.x + 2400) extendEndless(L, P.x + 3200);
     if (Game.t % 120 === 0) pruneEndless(L, P.x);
   }
+}
+
+// tutoriel : le jeu se fige devant l'obstacle jusqu'à ce que le joueur fasse la bonne action
+function tutGate(L, P) {
+  const s = L.steps[Game.tutI];
+  if (!s) return false;
+  if (s.k === 'air') { if (P.air === 0 || (P.onG && P.x > 3200)) { Game.tutI++; return false; } if (P.onG || P.vy < 1.2) return false; }
+  else { if (P.x < s.x) return false; if (!P.onG) { Game.tutI++; return false; } }
+  if (Inp.queued) { Game.tutI++; Game.tutWait = null; return false; }
+  if (!Game.tutWait) Snd.sfx('click');
+  Game.tutWait = s; Game.px = P.x; Game.py = P.y;
+  return true;
+}
+function drawTut(rx, ry, tm) {
+  const w = Game.tutWait, P = Game.P, keep = !w && Game.L.steps[Game.tutI - 1] && Game.L.steps[Game.tutI - 1].k === 'hold' && P.rising && Inp.down;
+  if (!w && !keep) return;
+  const cxm = rx - PXV + VWV / 2, pul = .5 + .5 * Math.sin(tm * 7);
+  cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
+  if (w) {
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(rx - PXV - 80, -800, VWV + 160, VH + 1600);
+    cx.strokeStyle = `rgba(255,216,74,${.5 + .5 * pul})`; cx.lineWidth = 4; cx.beginPath(); cx.arc(rx, ry, PR + 14 + pul * 8, 0, TAU); cx.stroke();
+  }
+  const big = w ? T(w.k === 'tap' ? 'tTap' : w.k === 'hold' ? 'tHold' : 'tAir') : T('tKeep');
+  const sub = w ? T(w.k === 'tap' ? 'tTapS' : w.k === 'hold' ? 'tHoldS' : 'tAirS') : '';
+  cx.font = `900 ${Math.round(46 + pul * 6)}px "Exo 2","Arial Black",Arial`;
+  cx.lineWidth = 7; cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.strokeText(big, cxm, 118); cx.fillStyle = '#ffd84a'; cx.fillText(big, cxm, 118);
+  if (sub) { cx.font = '900 17px "Exo 2","Arial Black",Arial'; cx.lineWidth = 5; cx.strokeText(sub, cxm, 162); cx.fillStyle = '#fff'; cx.fillText(sub, cxm, 162); }
 }
 
 function dust(x, y, n, s) {
@@ -525,9 +555,9 @@ function hud() {
   const L = Game.L, P = Game.P;
   if (L.mode === 'story') {
     const pct = clamp(P.x / L.len, 0, 1), best = (D().lv[L.i] && D().lv[L.i].pct) || 0;
-    setTxt('hName', L.boss ? bossName(L.w) : T('level', L.name));
-    setTxt('hSub', Game.practice ? T('practice') : T('attempt', Game.attempt));
-    setTxt('hBolt', lvCoins(L.i).length ? `⚡ ${bits(Game.coins)}/3` : '');
+    setTxt('hName', L.tut ? T('tutorial') : L.boss ? bossName(L.w) : T('level', L.name));
+    setTxt('hSub', L.tut ? T('attempt', Game.deaths + 1) : Game.practice ? T('practice') : T('attempt', Game.attempt));
+    setTxt('hBolt', !L.tut && lvCoins(L.i).length ? `⚡ ${bits(Game.coins)}/3` : '');
     setTxt('hPct', Math.floor(pct * 100) + ' %');
     setBar(pct, best);
     setTxt('hDeaths', String(Game.deaths));
@@ -542,12 +572,19 @@ function hud() {
 }
 
 // ── DÉROULÉ D'UNE PARTIE ─────────────────────────────────────────
+function startTutorial() {
+  Game.mode = 'story'; Game.lvl = 0; Game.L = genTutorial(); Game.deaths = 0; Game.attempt = 1; Game.tut = true; Game.tutI = 0; Game.tutWait = null;
+  Game.practice = true; Game.rec = []; Game.cps = []; Game.cp = null; Game.introShown = false; Game.marks = []; Game.coins = 0;
+  timeFlags(); begin();
+}
 function startStory(i, practice) {
+  Game.tut = false; Game.tutWait = null;
   Game.mode = 'story'; Game.lvl = i; Game.L = genStory(i); Game.deaths = 0; Game.attempt = 1;
   Game.practice = !!practice; Game.rec = []; Game.cps = []; Game.cp = null; Game.introShown = false; Game.marks = []; Game.coins = 0;
   timeFlags(); begin();
 }
 function startEndless(daily, retry) {
+  Game.tut = false; Game.tutWait = null;
   Game.mode = daily ? 'daily' : 'endless'; Game.day = today();
   Game.seed = daily ? hashStr('DAILY' + Game.day) : (Math.random() * 4294967296) >>> 0;
   Game.L = newEndless(Game.seed, daily); Game.practice = false; Game.rec = []; Game.cps = []; Game.attempt = 1; Game.introShown = !!retry;
@@ -568,6 +605,7 @@ function begin(fromCp) {
     }
   }
   Game.spawnX = Game.P.x; Game.t0 = Game.t;
+  if (L.tut) { Game.tutWait = null; Game.tutI = L.steps.findIndex(s => (s.x || 1e9) > Game.P.x + 1); if (Game.tutI < 0) Game.tutI = L.steps.length; if (L.steps[Game.tutI] && L.steps[Game.tutI].k === 'air') Game.tutI--; }
   L.ci = 0; L.gi = 0;
   Game.trail = []; Game.usedDj = false; Game.acc = 0; Game.sx = Game.sy = 1;
   Game.px = Game.P.x; Game.py = Game.P.y; Game.vsp = L.spAt(Game.P.x); Game.hit = 0; Game.pops = []; Game.m100 = 0;
@@ -587,7 +625,8 @@ function begin(fromCp) {
   startMusic();
   if (!fromCp && Game.attempt === 1 && !Game.introShown) {
     Game.introShown = true;
-    if (L.mode === 'story') banner(levelLabel(L), Game.practice ? T('practice') : T('chapter', L.w + 1, worldName(L.w)), 1400);
+    if (L.tut) banner(T('tutorial'), T('tutSub'), 1600);
+    else if (L.mode === 'story') banner(levelLabel(L), Game.practice ? T('practice') : T('chapter', L.w + 1, worldName(L.w)), 1400);
     else banner(L.mode === 'daily' ? T('daily') : T('endless'), T('tapToJump'), 1100);
   }
 }
@@ -646,7 +685,11 @@ function win() {
   Portal.gameplay(false);
   burst(Game.P.x, Game.P.y, 30, '#ffd84a', 6);
   let line2;
-  if (Game.practice) {
+  if (L.tut) {
+    d.tutDone = 1; Game.tut = false;
+    line2 = T('tutDoneS');
+    Game.next = () => startStory(0, false);
+  } else if (Game.practice) {
     d.st.practiceDone++;
     line2 = T('practiceOk');
     Game.next = () => startStory(L.i, false);
@@ -665,12 +708,13 @@ function win() {
     if (first) Portal.happy();
     Game.next = L.i < 99 ? () => startStory(L.i + 1) : () => { quitToMenu(); openScr('story'); banner(T('congrats'), T('all100'), 3000); };
   }
-  banner(levelLabel(L) + ' ✓', line2, 1500);
+  banner(L.tut ? T('tutDone') : levelLabel(L) + ' ✓', line2, 1500);
+  if (L.tut) Snd.prepare(hashStr('M0'), WORLDS[0].bpm, 0, false);
   if (!Game.practice && L.i < 99) { const np = storyParams(L.i + 1); Snd.prepare(hashStr('M' + np.i), np.bpm, np.w, np.boss); }
   Save.save();
   checkAch();
 }
-function levelLabel(L) { return L.boss ? T('boss', bossName(L.w)) : T('level', L.name); }
+function levelLabel(L) { if (L.tut) return T('tutorial'); return L.boss ? T('boss', bossName(L.w)) : T('level', L.name); }
 let bannerTimer = 0;
 function banner(t, s, ms) {
   const b = $('banner'); b.querySelector('.t').textContent = t; b.querySelector('.s').textContent = s || '';
@@ -728,7 +772,7 @@ function pause() {
   if (Game.state === 'dying') { Game.wantPause = true; return; } // demandé pendant la mort : pause dès le nouvel essai
   if (Game.state !== 'play' && Game.state !== 'count') return;
   Game.state = 'pause'; Snd.stop(); D().st.pauses++; Portal.gameplay(false);
-  $('bPractice').style.display = Game.mode === 'story' ? '' : 'none';
+  $('bPractice').style.display = Game.mode === 'story' && !Game.L.tut ? '' : 'none';
   $('bPractice').textContent = Game.practice ? T('practiceOff') : T('practiceOn');
   refreshToggles(); showScr('s-pause'); checkAch();
 }
@@ -782,7 +826,8 @@ function pumpToast() {
 function showScr(id) { document.querySelectorAll('.scr').forEach(s => s.classList.add('off')); if (id) $(id).classList.remove('off'); }
 function openScr(name) {
   Snd.sfx('click');
-  if (name === 'cont') { const i = nextLevel(); if (i < 0) { buildStory(); showScr('s-story'); } else startStory(i); }
+  if (name === 'tut') { startTutorial(); return; }
+  if (name === 'cont') { const i = nextLevel(); if (i === 0 && !D().tutDone) { startTutorial(); return; } if (i < 0) { buildStory(); showScr('s-story'); } else startStory(i); }
   else if (name === 'story') { buildStory(); showScr('s-story'); }
   else if (name === 'endless') startEndless(false);
   else if (name === 'daily') startEndless(true);
@@ -798,7 +843,7 @@ function buildHome() {
   const ni = nextLevel(), np = ni >= 0 ? storyParams(ni) : null, nl = ni >= 0 ? d.lv[ni] : null;
   if (np) Snd.prepare(hashStr('M' + np.i), np.bpm, np.w, np.boss); // boucle musicale du prochain niveau prête avant de jouer
   $('bCont').firstChild.textContent = ni === 0 && !nl ? T('play') : ni < 0 ? T('storyDone') : T('cont');
-  $('mCont').textContent = ni < 0 ? T('replayFor') : (np.boss ? T('boss', bossName(np.w)) : T('level', np.name)) + (nl && nl.pct ? ' · ' + T('recPct', Math.floor(nl.pct * 100)) : '');
+  $('mCont2').textContent = $('mCont').textContent = ni < 0 ? T('replayFor') : (np.boss ? T('boss', bossName(np.w)) : T('level', np.name)) + (nl && nl.pct ? ' · ' + T('recPct', Math.floor(nl.pct * 100)) : '');
   $('hello').textContent = d.name ? T('hello', d.name) : T('tagline');
   let lv = 0; for (let i = 0; i < 100; i++) if (d.lv[i] && d.lv[i].done) lv++;
   $('mStory').textContent = `${lv}/100 · ★ ${starCount(d)}/300 · ⚡ ${boltCount(d)}/300`;
@@ -925,6 +970,9 @@ Inp.ptr = 0; Inp.key = false;
 function updDown() { Inp.down = Inp.ptr > 0 || Inp.key; }
 function pressStart() { if (Game.state === 'play') Inp.queued = true; }
 function ptrEnd() { Inp.ptr = Math.max(0, Inp.ptr - 1); updDown(); }
+cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+cv.addEventListener('touchend', e => e.preventDefault(), { passive: false });
+cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => { Snd.unlock(); Inp.ptr++; updDown(); if (Game.state === 'clear' && Game.clearT > .45) goNext(); else pressStart(); });
 addEventListener('pointerup', ptrEnd); addEventListener('pointercancel', ptrEnd); addEventListener('blur', () => { Inp.ptr = 0; Inp.key = false; updDown(); });
 const JUMP_KEYS = ['Space', 'ArrowUp', 'KeyW', 'KeyZ'];
