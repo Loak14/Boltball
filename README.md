@@ -23,3 +23,7 @@ Die and retry à une touche. Fichier à déployer : `index.html` (autonome).
 
 ## Classement mondial
 Exécuter `supabase-setup.sql` dans un projet Supabase, puis renseigner `LB_URL` et `LB_KEY` dans `src/save.js` (ou directement en haut du script de `index.html`).
+
+## Dossier de soumission (press/)
+Couvertures, icône, captures, vidéos et textes de fiche. Pour tout régénérer après une modification du jeu :
+`python3 tools/gen_covers.py` puis `python3 tools/gen_video.py` (trajectoires dans press/paths, produites par `node tools/solve.js path N`).

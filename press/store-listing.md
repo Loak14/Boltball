@@ -1,0 +1,80 @@
+# BoltBall, store listing
+
+## English
+
+**Title:** BoltBall
+
+**Short description (≈80 characters):**
+One-tap die and retry. 100 brutal levels, endless mode, 100 skins to earn.
+
+**Description:**
+BoltBall is a hardcore one-tap runner. Your ball rolls on its own: you only decide when to jump.
+
+Spikes, saws, walls, moving platforms, jump pads and low ceilings, all synced to the music. You will die. A lot. Retry is instant, so every death teaches you the next jump.
+
+- 100 hand-tuned levels across 10 worlds, with a boss every 10 levels
+- Earn up to 3 stars per level: clear it, clear it in 5 deaths or less, clear it without dying
+- 3 hidden bolts in every level, placed on the riskiest lines
+- Endless mode: how far can you go as the speed keeps rising?
+- Daily run: the same track for every player, every day
+- 105 achievements, each unlocking a unique skin
+- Practice mode with checkpoints for the hardest sections
+- Every level is verified beatable
+
+**Controls:**
+- Jump: tap, click, Space or ↑
+- Hold for a higher jump, tap again in the air to double jump
+- R: restart · Esc or P: pause
+
+**Genre / category:** Arcade, Skill, Platformer
+**Tags:** one button, hardcore, rage, rhythm, runner, platformer, skill, difficult, endless, die and retry, mobile
+**Orientation:** landscape and portrait (both supported)
+**Languages:** English, French (auto-detected, switchable in Settings)
+**Age:** everyone
+
+---
+
+## Français
+
+**Titre :** BoltBall
+
+**Accroche (≈80 caractères) :**
+Die and retry à une touche. 100 niveaux impitoyables, Endless, 100 skins à gagner.
+
+**Description :**
+BoltBall est un runner hardcore à une seule touche. Ta balle avance toute seule : tu choisis seulement quand sauter.
+
+Piques, scies, murs, plateformes mobiles, tremplins et plafonds bas, tous calés sur la musique. Tu vas mourir. Beaucoup. Le retry est instantané, alors chaque mort t'apprend le saut suivant.
+
+- 100 niveaux répartis dans 10 mondes, avec un boss tous les 10 niveaux
+- Jusqu'à 3 étoiles par niveau : le finir, le finir en 5 morts maximum, le finir sans mourir
+- 3 éclairs cachés dans chaque niveau, sur les trajectoires les plus risquées
+- Mode Endless : jusqu'où iras-tu pendant que la vitesse augmente ?
+- Défi du jour : le même parcours pour tous les joueurs, chaque jour
+- 105 exploits, chacun débloque un skin unique
+- Mode entraînement avec points de passage pour les passages les plus durs
+- Chaque niveau est vérifié faisable
+
+**Commandes :**
+- Saut : tap, clic, Espace ou ↑
+- Maintenir pour sauter plus haut, re-taper en l'air pour un double saut
+- R : recommencer · Échap ou P : pause
+
+**Genre / catégorie :** Arcade, Adresse, Plateforme
+**Mots-clés :** une touche, hardcore, rage, rythme, runner, plateforme, adresse, difficile, endless, die and retry, mobile
+
+---
+
+## Fichiers du dossier
+
+| Fichier | Taille | Usage |
+| --- | --- | --- |
+| cover-1920x1080.jpg | 1920x1080 | CrazyGames (paysage), GameDistribution, bannière |
+| cover-800x1200.jpg | 800x1200 | CrazyGames (portrait) |
+| cover-800x800.jpg | 800x800 | CrazyGames (carré) |
+| itch-cover-630x500.jpg | 630x500 | itch.io, image de couverture |
+| gd-1280x720.jpg, gd-1280x550.jpg, gd-512x512.jpg, gd-512x384.jpg, gd-512x340.jpg | divers | GameDistribution |
+| icon-512.png | 512x512 | icône (sans texte) |
+| screenshot-1 à 5.jpg | 1920x1080 | captures de gameplay réelles |
+| gameplay-1280x720.mp4 | 1280x720, ≈20 s | vidéo de prévisualisation (paysage) |
+| gameplay-720x1280.mp4 | 720x1280, ≈20 s | vidéo de prévisualisation (portrait, mobile) |
