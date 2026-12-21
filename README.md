@@ -24,6 +24,12 @@ Die and retry à une touche. Fichier à déployer : `index.html` (autonome).
 ## Classement mondial
 Exécuter `supabase-setup.sql` dans un projet Supabase, puis renseigner `LB_URL` et `LB_KEY` dans `src/save.js` (ou directement en haut du script de `index.html`).
 
+## Identité visuelle
+
+- Logo : balle de feu traversée par un éclair jaune + logotype BOLT (rouge #FF3344) BALL (#F4F1EC).
+- Police : Exo 2 Black Italic, embarquée en base64 dans index.html au build (`src/fonts/`, licence OFL). Aucune requête externe, compatible Poki.
+- Couleurs : Bolt Red #FF3344, Volt Yellow #FFD84A, Ember #FF6A3D, Void #0B0712, Smoke #2E2638, Bone #F4F1EC.
+
 ## Dossier de soumission (press/)
 Couvertures, icône, captures, vidéos et textes de fiche. Pour tout régénérer après une modification du jeu :
 `python3 tools/gen_covers.py` puis `python3 tools/gen_video.py` (trajectoires dans press/paths, produites par `node tools/solve.js path N`).

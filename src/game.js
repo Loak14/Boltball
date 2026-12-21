@@ -140,7 +140,7 @@ function drawWorld(L, camX, t, tm, opts = {}) {
   if (opts.bestX > 0 && opts.bestX > x0 && opts.bestX < x1) {
     cx.strokeStyle = 'rgba(255,216,74,.55)'; cx.lineWidth = 2; cx.setLineDash([5, 8]);
     cx.beginPath(); cx.moveTo(opts.bestX, top); cx.lineTo(opts.bestX, G); cx.stroke(); cx.setLineDash([]);
-    cx.fillStyle = 'rgba(255,216,74,.8)'; cx.font = '900 11px "Arial Black",Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillStyle = 'rgba(255,216,74,.8)'; cx.font = '900 11px "Exo 2","Arial Black",Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.fillText(T('record'), opts.bestX, G - 210);
   }
   // croix aux endroits des morts précédentes
@@ -229,7 +229,7 @@ function drawObs(o, t, Wd, top, tm, P) {
       break;
     }
     case 'sign': {
-      cx.font = '900 13px "Arial Black",Arial'; const st = signText(o), tw = cx.measureText(st).width + 24, bx = o.x - 12, by = G - 96, bh = 32;
+      cx.font = '900 13px "Exo 2","Arial Black",Arial'; const st = signText(o), tw = cx.measureText(st).width + 24, bx = o.x - 12, by = G - 96, bh = 32;
       // poteaux
       for (const px of [bx + 10, bx + tw - 16]) { cx.fillStyle = '#4a2c14'; cx.fillRect(px, by + 10, 6, G - by - 10); cx.fillStyle = 'rgba(255,255,255,.08)'; cx.fillRect(px, by + 10, 2, G - by - 10); }
       // planche
@@ -293,7 +293,7 @@ function render(tm) {
   cx.save(); cx.translate(-camX, 0);
   // numéro de l'essai, écrit dans le décor au départ
   if (L.mode === 'story' && Game.attempt > 1 && rx - Game.spawnX < 700 && !Game.practice) {
-    cx.fillStyle = 'rgba(255,255,255,.28)'; cx.font = '900 30px "Arial Black",Arial'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+    cx.fillStyle = 'rgba(255,255,255,.28)'; cx.font = '900 30px "Exo 2","Arial Black",Arial'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
     cx.fillText(T('attempt', Game.attempt), Game.spawnX + 40, G - 180);
   }
   // éclairs à ramasser
@@ -329,7 +329,7 @@ function render(tm) {
   // textes flottants
   cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
   for (const q of Game.pops) {
-    cx.globalAlpha = Math.max(0, Math.min(1, q.a)); cx.font = `900 ${q.size}px "Arial Black",Arial`;
+    cx.globalAlpha = Math.max(0, Math.min(1, q.a)); cx.font = `900 ${q.size}px "Exo 2","Arial Black",Arial`;
     cx.lineWidth = 4; cx.strokeStyle = 'rgba(0,0,0,.7)'; cx.strokeText(q.txt, q.x, q.y); cx.fillStyle = q.col; cx.fillText(q.txt, q.x, q.y);
   }
   cx.globalAlpha = 1;
@@ -339,7 +339,7 @@ function render(tm) {
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(0, 0, W, H);
     const n = Math.ceil(Game.countT / .5), f = (Game.countT / .5) % 1;
-    cx.font = `900 ${Math.round(90 + 50 * f)}px "Arial Black",Arial`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.font = `900 ${Math.round(90 + 50 * f)}px "Exo 2","Arial Black",Arial`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.fillStyle = '#fff'; cx.shadowColor = '#ff3344'; cx.shadowBlur = 30; cx.fillText(String(Math.max(1, n)), W / 2, H * .42); cx.shadowBlur = 0;
   }
 }
@@ -968,6 +968,7 @@ $('logo').onclick = () => { if (++logoTaps === 10) { D().fl.logo = 1; Save.save(
 
 // ── DÉMARRAGE ────────────────────────────────────────────────────
 Save.load(); applySettings(); timeFlags(); Save.save();
+if (document.fonts) document.fonts.load('900 20px "Exo 2"').catch(() => {});
 LANG = D().set.lang || detectLang(); applyLang();
 resize();
 openScr('home');

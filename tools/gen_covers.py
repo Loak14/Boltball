@@ -7,11 +7,12 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / 'press'; OUT.mkdir(exist_
 COVER_LVL = 33  # monde ABYSSES : fond bleu, la balle rouge ressort
 
 OVERLAY = """([w, h, tag]) => {
-  const fs = Math.round(Math.min(w * .15, h * .2));
+  const fs = Math.round(Math.min(w * .12, h * .17));
   const d = document.createElement('div'); d.id = '__ov';
   d.style.cssText = `position:fixed;left:0;right:0;top:${Math.round(h * (h > w ? .12 : .06))}px;text-align:center;pointer-events:none;z-index:99`;
-  d.innerHTML = `<div class="logo" style="font-size:${fs}px;letter-spacing:.04em"><span>BOLT</span>BALL</div>` +
-    (tag ? `<div style="font:900 ${Math.round(fs * .2)}px 'Arial Black',Arial,sans-serif;color:#ffd84a;letter-spacing:.3em;margin-top:${Math.round(fs * .12)}px;text-shadow:0 3px 10px rgba(0,0,0,.8)">DIE · RETRY · DOMINATE</div>` : '');
+  const mark = document.querySelector('#logo .mark').outerHTML.replaceAll('lgB', 'lgC');
+  d.innerHTML = `<div class="logo" style="font-size:${fs}px;justify-content:center">${mark}<div><span>BOLT</span>BALL</div></div>` +
+    (tag ? `<div style="font:italic 900 ${Math.round(fs * .2)}px var(--disp);color:#ffd84a;letter-spacing:.3em;margin-top:${Math.round(fs * .14)}px;text-shadow:0 3px 10px rgba(0,0,0,.8)">DIE · RETRY · DOMINATE</div>` : '');
   document.body.appendChild(d);
 }"""
 
@@ -26,7 +27,7 @@ async def scene(b, w, h, lvl, tick, cam, overlay=True, tag=True, hud=False):
     if not hud: await pg.evaluate("() => document.getElementById('hud').classList.add('off')")
     else: await pg.evaluate("() => { document.getElementById('hud').classList.remove('off'); hud(); }")
     await pg.evaluate("() => __draw(12.3)")
-    if overlay: await pg.evaluate("() => { Game.coins = 7; __draw(12.3); }"); await pg.evaluate(OVERLAY, [w, h, tag])
+    if overlay: await pg.evaluate("() => { Game.coins = 7; __draw(12.3); }"); await pg.evaluate(OVERLAY, [w, h, tag]); await pg.evaluate('document.fonts.ready')
     await pg.wait_for_timeout(150)
     return ctx, pg, errs
 
@@ -54,19 +55,15 @@ async def main():
             await pg.screenshot(path=str(OUT / name), type='jpeg', quality=90)
             print(name, errs or 'ok'); await ctx.close()
 
-        # icône : la balle en gros plan avec un éclair, sans texte
-        ctx = await b.new_context(viewport={'width': 512, 'height': 512}); await ctx.add_init_script(INIT); pg = await ctx.new_page(); await pg.goto(IDX)
-        await pg.evaluate("""() => {
-          document.querySelectorAll('.scr,#hud').forEach(s => s.classList.add('off'));
-          const c = document.getElementById('c'); c.width = c.height = 512; c.style.width = c.style.height = '512px';
-          const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
-          const bg = g.createRadialGradient(256, 230, 20, 256, 256, 360); bg.addColorStop(0, '#3a0610'); bg.addColorStop(1, '#07030a'); g.fillStyle = bg; g.fillRect(0, 0, 512, 512);
-          for (let i = 0; i < 7; i++) { g.globalAlpha = .08 + i * .05; g.fillStyle = '#ff6600'; g.beginPath(); g.arc(120 + i * 18, 300 - i * 6, 40 + i * 9, 0, 6.29); g.fill(); }
-          g.globalAlpha = 1; g.translate(268, 262); drawSkin(g, BASE_SKIN, 150, 0, 0);
-          g.setTransform(1, 0, 0, 1, 0, 0); g.translate(268, 262); g.scale(7.2, 7.2);
-          g.fillStyle = '#ffe14d'; g.strokeStyle = '#5a3a00'; g.lineWidth = 1.6; g.lineJoin = 'round'; g.shadowColor = 'rgba(255,225,77,.9)'; g.shadowBlur = 6;
-          g.beginPath(); g.moveTo(4, -15); g.lineTo(-9, 2); g.lineTo(-1, 2); g.lineTo(-5, 15); g.lineTo(9, -3); g.lineTo(1, -3); g.closePath(); g.fill(); g.shadowBlur = 0; g.stroke();
-        }""")
+        # icône : le symbole de la marque (balle de feu + éclair + traits de vitesse) sur fond Void
+        ctx = await b.new_context(viewport={'width': 512, 'height': 512}); pg = await ctx.new_page()
+        await pg.set_content("""<body style="margin:0;background:#0b0712"><svg width="512" height="512" viewBox="0 0 512 512">
+<defs><radialGradient id="bg" cx="55%" cy="50%" r="60%"><stop offset="0" stop-color="#3a0610"/><stop offset="1" stop-color="#0b0712"/></radialGradient>
+<radialGradient id="b" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#FFE3A3"/><stop offset=".45" stop-color="#FF3D1F"/><stop offset="1" stop-color="#7A0012"/></radialGradient></defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g transform="translate(36 56) scale(1.9)"><rect x="8" y="60" width="62" height="13" rx="6.5" fill="#FF6A3D" opacity=".35"/><rect x="0" y="93" width="82" height="13" rx="6.5" fill="#FF6A3D" opacity=".7"/><rect x="16" y="126" width="56" height="13" rx="6.5" fill="#FF6A3D" opacity=".35"/>
+<circle cx="140" cy="100" r="80" fill="url(#b)"/><ellipse cx="110" cy="64" rx="30" ry="13" transform="rotate(-32 110 64)" fill="#fff" opacity=".32"/>
+<path d="M161 18 91 110h43l-22 72 77-100h-43z" fill="#FFD84A" stroke="#1A0A05" stroke-width="6" stroke-linejoin="round"/></g></svg></body>""")
         await pg.screenshot(path=str(OUT / 'icon-512.png')); await ctx.close(); print('icon ok')
 
         # captures de gameplay réelles, avec l'interface du jeu
