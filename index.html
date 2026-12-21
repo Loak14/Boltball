@@ -2124,22 +2124,7 @@ function drawObs(o, t, Wd, top, tm, P) {
       cx.globalAlpha = 1;
       break;
     }
-    case 'sign': {
-      cx.font = '900 13px "Exo 2","Arial Black",Arial'; const st = signText(o), tw = cx.measureText(st).width + 24, bx = o.x - 12, by = G - 96, bh = 32;
-      // poteaux
-      for (const px of [bx + 10, bx + tw - 16]) { cx.fillStyle = '#4a2c14'; cx.fillRect(px, by + 10, 6, G - by - 10); cx.fillStyle = 'rgba(255,255,255,.08)'; cx.fillRect(px, by + 10, 2, G - by - 10); }
-      // planche
-      const wg = cx.createLinearGradient(0, by, 0, by + bh); wg.addColorStop(0, '#c08a4e'); wg.addColorStop(.5, '#a06a32'); wg.addColorStop(1, '#7a4c22');
-      cx.fillStyle = wg; cx.fillRect(bx, by, tw, bh);
-      cx.strokeStyle = 'rgba(60,30,10,.35)'; cx.lineWidth = 1;
-      for (const [yy, a] of [[by + 8, .3], [by + 17, .8], [by + 25, .5]]) { cx.beginPath(); cx.moveTo(bx + 3, yy); cx.bezierCurveTo(bx + tw * .3, yy - 2 * a, bx + tw * .6, yy + 2 * a, bx + tw - 3, yy); cx.stroke(); }
-      cx.strokeStyle = '#4a2c14'; cx.lineWidth = 2; cx.strokeRect(bx + 1, by + 1, tw - 2, bh - 2);
-      cx.fillStyle = '#3a220e'; for (const nx of [bx + 6, bx + tw - 6]) { cx.beginPath(); cx.arc(nx, by + 6, 1.8, 0, TAU); cx.arc(nx, by + bh - 6, 1.8, 0, TAU); cx.fill(); }
-      cx.textAlign = 'left'; cx.textBaseline = 'middle';
-      cx.fillStyle = 'rgba(255,230,190,.35)'; cx.fillText(st, bx + 12, by + bh / 2 + 1.5);
-      cx.fillStyle = '#2a1606'; cx.fillText(st, bx + 12, by + bh / 2);
-      break;
-    }
+    case 'sign': break; // affiché en haut de l'écran (drawCaption)
   }
 }
 
@@ -2232,6 +2217,7 @@ function render(tm) {
   if (L.tut && st === 'play') drawTut(rx, ry, tm);
   cx.restore();
   drawSides();
+  if (st === 'play' || st === 'dying') drawCaption(L, rx);
   if (st === 'count') { // reprise après pause : 3, 2, 1
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(0, 0, W, H);
@@ -2239,6 +2225,25 @@ function render(tm) {
     cx.font = `900 ${Math.round(90 + 50 * f)}px "Exo 2","Arial Black",Arial`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.fillStyle = '#fff'; cx.shadowColor = '#ff3344'; cx.shadowBlur = 30; cx.fillText(String(Math.max(1, n)), W / 2, H * .42); cx.shadowBlur = 0;
   }
+}
+
+// consignes en haut de l'écran (remplacent les panneaux) : apparaissent à l'approche, s'effacent après
+function drawCaption(L, rx) {
+  let best = null;
+  for (const o of L.obs) { if (o.x0 > rx + 100) break; if (o.t === 'sign') best = o; }
+  if (!best) return;
+  const d = rx + 100 - best.x, a = clamp(Math.min(d / 80, (800 - d) / 120), 0, 1);
+  if (a <= 0) return;
+  const txt = signText(best);
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.globalAlpha = a;
+  let fs = clamp(Math.round(Math.min(W, H * 1.6) * .06), 20, 38);
+  cx.font = `900 ${fs}px "Exo 2","Arial Black",Arial`;
+  while (cx.measureText(txt).width > W * .86 && fs > 14) { fs--; cx.font = `900 ${fs}px "Exo 2","Arial Black",Arial`; }
+  const tw = cx.measureText(txt).width, y = Math.max(78, H * .15) - (1 - a) * 10, ph = fs * 1.7;
+  cx.fillStyle = 'rgba(8,6,14,.72)'; cx.beginPath(); cx.roundRect(W / 2 - tw / 2 - fs * .8, y - ph / 2, tw + fs * 1.6, ph, ph / 2); cx.fill();
+  cx.strokeStyle = 'rgba(255,216,74,.55)'; cx.lineWidth = 2; cx.stroke();
+  cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#ffd84a'; cx.fillText(txt, W / 2, y + 1);
+  cx.globalAlpha = 1;
 }
 
 // fond animé des menus
@@ -2420,8 +2425,8 @@ function drawTut(rx, ry, tm) {
   const big = w ? T(w.k === 'tap' ? 'tTap' : w.k === 'hold' ? 'tHold' : 'tAir') : T('tKeep');
   const sub = w ? T(w.k === 'tap' ? 'tTapS' : w.k === 'hold' ? 'tHoldS' : 'tAirS') : '';
   cx.font = `900 ${Math.round(46 + pul * 6)}px "Exo 2","Arial Black",Arial`;
-  cx.lineWidth = 7; cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.strokeText(big, cxm, 118); cx.fillStyle = '#ffd84a'; cx.fillText(big, cxm, 118);
-  if (sub) { cx.font = '900 17px "Exo 2","Arial Black",Arial'; cx.lineWidth = 5; cx.strokeText(sub, cxm, 162); cx.fillStyle = '#fff'; cx.fillText(sub, cxm, 162); }
+  cx.lineWidth = 7; cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.strokeText(big, cxm, 200); cx.fillStyle = '#ffd84a'; cx.fillText(big, cxm, 200);
+  if (sub) { cx.font = '900 17px "Exo 2","Arial Black",Arial'; cx.lineWidth = 5; cx.strokeText(sub, cxm, 242); cx.fillStyle = '#fff'; cx.fillText(sub, cxm, 242); }
 }
 
 function dust(x, y, n, s) {
