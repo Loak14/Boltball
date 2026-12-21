@@ -688,7 +688,7 @@ function win() {
   if (L.tut) {
     d.tutDone = 1; Game.tut = false;
     line2 = T('tutDoneS');
-    Game.next = () => startStory(0, false);
+    Game.next = () => requireName(() => startStory(0, false));
   } else if (Game.practice) {
     d.st.practiceDone++;
     line2 = T('practiceOk');
@@ -827,6 +827,7 @@ function showScr(id) { document.querySelectorAll('.scr').forEach(s => s.classLis
 function openScr(name) {
   Snd.sfx('click');
   if (name === 'tut') { startTutorial(); return; }
+  if (['cont', 'story', 'endless', 'daily'].includes(name) && !D().name && (D().tutDone || nextLevel() > 0)) { requireName(() => openScr(name)); return; }
   if (name === 'cont') { const i = nextLevel(); if (i === 0 && !D().tutDone) { startTutorial(); return; } if (i < 0) { buildStory(); showScr('s-story'); } else startStory(i); }
   else if (name === 'story') { buildStory(); showScr('s-story'); }
   else if (name === 'endless') startEndless(false);
@@ -883,6 +884,7 @@ function buildStory(ch) {
     g.appendChild(c);
   }
   $('chHint').textContent = T('starsHint');
+  $('bTutCh').style.display = storyCh === 0 ? '' : 'none';
 }
 
 let collF = 'all', collSel = null, collK = 'coat';
@@ -977,7 +979,7 @@ cv.addEventListener('pointerdown', e => { Snd.unlock(); Inp.ptr++; updDown(); if
 addEventListener('pointerup', ptrEnd); addEventListener('pointercancel', ptrEnd); addEventListener('blur', () => { Inp.ptr = 0; Inp.key = false; updDown(); });
 const JUMP_KEYS = ['Space', 'ArrowUp', 'KeyW', 'KeyZ'];
 addEventListener('keydown', e => {
-  if (document.activeElement && document.activeElement.tagName === 'INPUT') { if (e.key === 'Enter' && document.activeElement.id === 'inp') $('bName').click(); return; }
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') { if (e.key === 'Enter' && document.activeElement.id === 'inp') $('bName').click(); if (e.key === 'Enter' && document.activeElement.id === 'inpName') $('bName2').click(); return; }
   if (Portal.busy()) return;
   if (JUMP_KEYS.includes(e.code)) {
     e.preventDefault(); if (e.repeat) return; Snd.unlock();
@@ -1001,9 +1003,23 @@ function submitAll() {
   if (dd && dd.best > 0) LB.submit('daily', today(), dd.best, dd.tries);
   if (Object.values(d.lv).some(l => l && l.done)) submitStory();
 }
-function setName(v) { const n = cleanName(v); if (!n) return false; D().name = n; Save.save(); submitAll(); return true; }
+// renvoie '' si le pseudo est accepté, sinon la clé du message d'erreur
+function nameErr(v) { const n = cleanName(v); return n.length < 3 ? 'nameShort' : isBadName(n) ? 'nameBad' : ''; }
+function setName(v) { if (nameErr(v)) return false; D().name = cleanName(v); Save.save(); submitAll(); return true; }
+function requireName(next) {
+  if (D().name) return next();
+  Snd.stop(); Portal.gameplay(false); Game.state = 'menu'; Game.L = null; $('hud').classList.add('off'); $('banner').classList.add('off');
+  Game.afterName = next; $('nameErr').textContent = ''; $('inpName').value = ''; showScr('s-name'); setTimeout(() => $('inpName').focus(), 50);
+}
+$('bName2').onclick = () => {
+  const e = nameErr($('inpName').value);
+  if (e) { $('nameErr').textContent = T(e); Snd.sfx('die'); return; }
+  setName($('inpName').value); $('nameErr').textContent = ''; $('inpName').blur(); Snd.sfx('star');
+  const f = Game.afterName; Game.afterName = null; if (f) f(); else openScr('home');
+};
 $('bName').onclick = () => {
-  if (!setName($('inp').value)) { $('inp').placeholder = T('nameNeeded'); return; }
+  const ne = nameErr($('inp').value); if (ne) { $('inp').value = ''; $('inp').placeholder = T(ne === 'nameBad' ? 'nameBad' : 'nameNeeded'); return; }
+  setName($('inp').value);
   $('inp').blur(); setTimeout(() => loadLb(lbMode), 600);
 };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { Snd.unlock(); openScr(b.dataset.go); });
@@ -1017,7 +1033,7 @@ document.querySelectorAll('#collTabs button').forEach(b => b.onclick = () => { c
 document.querySelectorAll('#lbTabs button').forEach(b => b.onclick = () => loadLb(b.dataset.m));
 document.querySelectorAll('.tog,.tog2').forEach(b => b.onclick = () => { const s = D().set, k = b.dataset.s; s[k] = !s[k]; Save.save(); applySettings(); refreshToggles(); });
 $('setVol').oninput = e => { D().set.vol = +e.target.value; applySettings(); Save.save(); };
-$('setName').onchange = e => { if (setName(e.target.value)) e.target.value = D().name; };
+$('setName').onchange = e => { const ne = nameErr(e.target.value); if (ne) { toastMsg(T(ne)); e.target.value = D().name; return; } setName(e.target.value); e.target.value = D().name; };
 $('setLang').onclick = () => { LANG = LANG === 'fr' ? 'en' : 'fr'; D().set.lang = LANG; Save.save(); applyLang(); refreshToggles(); Snd.sfx('click'); };
 let resetArm = 0;
 $('bReset').onclick = () => {

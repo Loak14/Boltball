@@ -38,7 +38,7 @@
   <canvas id="homeSkin" width="120" height="120"></canvas>
   <div class="menu">
     <button class="btn red big" data-go="cont" id="bCont">PLAY<small id="mCont"></small></button>
-    <button class="btn drk big" data-go="story" data-t="chapters">CHAPTERS<small id="mStory"></small></button>
+    <div class="row hrow"><button class="btn drk big" data-go="story" style="flex:2"><span data-t="chapters">CHAPTERS</span><small id="mStory"></small></button><button class="btn drk big" data-go="tut" style="flex:1"><span data-t="tutBtn">TUTORIAL</span><small data-t="tutShort">4 phases</small></button></div>
     <button class="btn red big" data-go="endless" data-t="endless">ENDLESS<small id="mEnd"></small></button>
     <button class="btn alt big" data-go="daily" data-t="daily">DAILY RUN<small id="mDaily"></small></button>
     <div class="row">
@@ -54,8 +54,17 @@
   <div class="top"><button class="btn drk sm" data-go="home" data-t="back">BACK</button><h2 data-t="story">STORY</h2><span class="pill" id="stStars"></span></div>
   <div id="chTabs"></div>
   <h3 id="chName"></h3>
+  <button class="btn drk sm" id="bTutCh" data-go="tut" data-t="tutReplay">REPLAY THE TUTORIAL</button>
   <div id="lvGrid"></div>
   <p class="hint" id="chHint"></p>
+</section>
+
+<!-- PSEUDO OBLIGATOIRE (après le tutoriel) -->
+<section class="scr off" id="s-name">
+  <h2 data-t="nameTitle">CHOOSE YOUR NAME</h2>
+  <p class="hint" data-t="nameWhy">It will show on the world leaderboard.</p>
+  <div class="row"><input type="text" id="inpName" data-tp="namePh" maxlength="12" autocomplete="off" spellcheck="false"><button class="btn red" id="bName2" data-t="ok">OK</button></div>
+  <p class="hint nerr" id="nameErr"></p>
 </section>
 
 <!-- SKINS & EXPLOITS -->
@@ -91,7 +100,6 @@
     <label><span data-t="sFlash">Death flash</span><button class="tog" data-s="flash"></button></label>
     <label><span data-t="sShake">Screen shake</span><button class="tog" data-s="shake"></button></label>
     <p class="hint" data-t="controls"></p>
-    <button class="btn drk sm" data-go="tut" data-t="tutBtn">TUTORIAL</button>
     <button class="btn drk sm" id="bReset" data-t="reset">RESET MY PROGRESS</button>
   </div>
 </section>

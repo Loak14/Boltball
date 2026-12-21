@@ -128,6 +128,9 @@ input[type=range]{accent-color:var(--red);width:150px}
 .toast.mini .t{font-size:.68rem;color:var(--gold)}
 .namebox{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--red);border-radius:14px;padding:12px;width:min(520px,100%)}
 .namebox input[type=text]{width:min(220px,60vw);padding:9px 12px;font-size:.85rem}
+.hrow{width:min(300px,82vw);flex-wrap:nowrap}.hrow .btn.big{width:auto;min-width:0;padding-left:8px;padding-right:8px}
+#s-name input{font:900 1.2rem var(--disp);text-align:center;width:min(70vw,260px)}
+.nerr{color:#ff6b78;min-height:1.2em}
 .playdock{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));align-self:center;width:min(92%,420px);margin-top:12px;box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:5}
 .cc .try{margin-top:6px;font:900 .6rem var(--disp);padding:5px 9px;border-radius:8px;border:none;background:linear-gradient(180deg,#ffb020,#e06a00);color:#fff;cursor:pointer}
 .cc.trial{border-color:#ffb020}
@@ -159,7 +162,7 @@ input[type=range]{accent-color:var(--red);width:150px}
   <canvas id="homeSkin" width="120" height="120"></canvas>
   <div class="menu">
     <button class="btn red big" data-go="cont" id="bCont">PLAY<small id="mCont"></small></button>
-    <button class="btn drk big" data-go="story" data-t="chapters">CHAPTERS<small id="mStory"></small></button>
+    <div class="row hrow"><button class="btn drk big" data-go="story" style="flex:2"><span data-t="chapters">CHAPTERS</span><small id="mStory"></small></button><button class="btn drk big" data-go="tut" style="flex:1"><span data-t="tutBtn">TUTORIAL</span><small data-t="tutShort">4 phases</small></button></div>
     <button class="btn red big" data-go="endless" data-t="endless">ENDLESS<small id="mEnd"></small></button>
     <button class="btn alt big" data-go="daily" data-t="daily">DAILY RUN<small id="mDaily"></small></button>
     <div class="row">
@@ -175,8 +178,17 @@ input[type=range]{accent-color:var(--red);width:150px}
   <div class="top"><button class="btn drk sm" data-go="home" data-t="back">BACK</button><h2 data-t="story">STORY</h2><span class="pill" id="stStars"></span></div>
   <div id="chTabs"></div>
   <h3 id="chName"></h3>
+  <button class="btn drk sm" id="bTutCh" data-go="tut" data-t="tutReplay">REPLAY THE TUTORIAL</button>
   <div id="lvGrid"></div>
   <p class="hint" id="chHint"></p>
+</section>
+
+<!-- PSEUDO OBLIGATOIRE (après le tutoriel) -->
+<section class="scr off" id="s-name">
+  <h2 data-t="nameTitle">CHOOSE YOUR NAME</h2>
+  <p class="hint" data-t="nameWhy">It will show on the world leaderboard.</p>
+  <div class="row"><input type="text" id="inpName" data-tp="namePh" maxlength="12" autocomplete="off" spellcheck="false"><button class="btn red" id="bName2" data-t="ok">OK</button></div>
+  <p class="hint nerr" id="nameErr"></p>
 </section>
 
 <!-- SKINS & EXPLOITS -->
@@ -212,7 +224,6 @@ input[type=range]{accent-color:var(--red);width:150px}
     <label><span data-t="sFlash">Death flash</span><button class="tog" data-s="flash"></button></label>
     <label><span data-t="sShake">Screen shake</span><button class="tog" data-s="shake"></button></label>
     <p class="hint" data-t="controls"></p>
-    <button class="btn drk sm" data-go="tut" data-t="tutBtn">TUTORIAL</button>
     <button class="btn drk sm" id="bReset" data-t="reset">RESET MY PROGRESS</button>
   </div>
 </section>
@@ -1637,6 +1648,48 @@ const LB = {
 };
 
 // ════════════════════════════════════════════════════════════════
+//  FILTRE À GROSSIERETÉS pour les pseudos (FR, EN, ES, IT, DE)
+//  Normalise le leet speak (0→o, 1→i, 3→e, 4→a, 5→s, 7→t, @→a, $→s),
+//  les accents et les lettres répétées, puis cherche :
+//  - BAD_SUB : mots sans risque de faux positif, cherchés partout
+//  - BAD_TOK : mots courts ou ambigus, refusés seulement s'ils forment un mot entier
+// ════════════════════════════════════════════════════════════════
+const BAD_SUB = [
+  // anglais
+  'fuck', 'fuk', 'fck', 'phuck', 'shit', 'bitch', 'biatch', 'cunt', 'whore', 'slut', 'dick', 'pussy', 'penis', 'vagin',
+  'bastard', 'asshole', 'arsehole', 'wanker', 'twat', 'bollock', 'dildo', 'blowjob', 'handjob', 'cumshot', 'jizz', 'porn',
+  'rapist', 'raping', 'molest', 'paedo', 'nigg', 'niga', 'negro', 'faggot', 'fagot', 'tranny', 'spastic',
+  'chink', 'gook', 'kike', 'wetback', 'nazi', 'hitler', 'jihad', 'terroris', 'suicid', 'killyou',
+  'motherf', 'cocksuck', 'pedophil', 'paedophil', 'milf', 'hentai', 'boobs', 'titties', 'orgasm', 'horny', 'sexy', ,
+  // français
+  'connard', 'connasse', 'conasse', 'salope', 'salaud', 'putain', 'enculé', 'encule', 'enfoire', 'batard', 'batard',
+  'pétasse', 'petasse', 'pouffiasse', 'couille', 'branleur', 'branlette', 'niquer', 'niktamer', 'nikta',
+  'ntm', 'fdp', 'filsdepute', 'tafiole', 'tapette', 'tarlouze', 'gouine', 'negre', 'bougnoul', 'bicot', 'youpin', 'chintok',
+  'trouduc', 'trouducul', 'zizi', 'teub', 'foutre', 'sodomi', 'merdeux', 'merde',
+  // espagnol / italien / allemand
+  'pendejo', 'cabron', 'gilipolla', 'maricon', 'coño', 'mierda', 'verga', 'chingad', 'culero',
+  'cazzo', 'stronzo', 'vaffancul', 'troia', 'minchia', 'scheiss', 'scheis', 'fotze', 'wichser', 'arschloch', 'hurensohn', 'schwuchtel',
+];
+const BAD_TOK = ['ass', 'con', 'cul', 'pd', 'bite', 'pute', 'putes', 'sex', 'fag', 'tit', 'tits', 'cum', 'nig', 'rape', 'kys', 'stfu', 'nik', 'nique', 'anal', 'cono', 'puta', 'puto', 'pedo', 'isis', 'heil', 'kkk', 'xxx', 'retard', 'cock', 'chatte', 'pedale', 'cons', 'culs', 'kill', 'mort', 'die', 'baise', 'baiser', 'baiseur'];
+
+function normName(s, keep2) {
+  const t = String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[0@4]/g, m => ({ 0: 'o', '@': 'a', 4: 'a' })[m]).replace(/1|!|\|/g, 'i').replace(/3/g, 'e').replace(/[5$]/g, 's').replace(/7/g, 't');
+  return keep2 ? t.replace(/(.)\1{2,}/g, '$1$1') : t.replace(/(.)\1+/g, '$1');
+}
+// deux lectures : lettres répétées réduites à 1 (fuuuck → fuck) et à 2 (ass reste ass)
+function isBadName(s) {
+  for (const k2 of [false, true]) {
+    const n = normName(s, k2), flat = n.replace(/[^a-z]/g, '');
+    if (BAD_SUB.some(w => { const x = normName(w, k2).replace(/[^a-z]/g, ''); return x.length >= 3 && flat.includes(x); })) return true;
+    const toks = n.split(/[^a-z]+/).filter(Boolean), bt = BAD_TOK.map(w => normName(w, k2));
+    if (k2 && (toks.some(t => bt.includes(t)) || bt.includes(flat))) return true;
+  }
+  return false;
+}
+if (false) module.exports = { isBadName, normName };
+
+// ════════════════════════════════════════════════════════════════
 //  LANGUES : anglais par défaut, français si l'appareil est en français,
 //  réglable dans les réglages. T('clé', a, b) remplace {0}, {1}…
 // ════════════════════════════════════════════════════════════════
@@ -1679,7 +1732,9 @@ const STR = {
   tTap: ['TAP!', 'TAPE !'], tTapS: ['a quick tap jumps over small spikes', 'un tap rapide passe les petites piques'],
   tHold: ['HOLD!', 'MAINTIENS !'], tHoldS: ['keep your finger down to jump higher', 'garde le doigt appuyé pour sauter plus haut'],
   tKeep: ['KEEP HOLDING…', 'GARDE APPUYÉ…'], tAir: ['TAP AGAIN!', 'RE-TAPE !'], tAirS: ['in the air: double jump', 'en l’air : double saut'],
-  tutDone: ['YOU’RE READY', 'TU ES PRÊT'], tutDoneS: ['now the real thing: level 1-1', 'place au vrai : niveau 1-1'], tutBtn: ['TUTORIAL', 'TUTORIEL'], playOn: ['PLAY', 'JOUER'], noCos: ['No costume', 'Sans costume'], coats: ['COATS', 'PELAGES'], costumes: ['COSTUMES', 'COSTUMES'],
+  tutDone: ['YOU’RE READY', 'TU ES PRÊT'], tutDoneS: ['now the real thing: level 1-1', 'place au vrai : niveau 1-1'], tutBtn: ['TUTORIAL', 'TUTORIEL'], tutShort: ['4 phases', '4 phases'], tutReplay: ['REPLAY THE TUTORIAL', 'REFAIRE LE TUTORIEL'],
+  nameTitle: ['CHOOSE YOUR NAME', 'CHOISIS TON PSEUDO'], nameWhy: ['It will show on the world leaderboard.', 'Il apparaîtra dans le classement mondial.'],
+  nameShort: ['3 characters minimum', '3 caractères minimum'], nameBad: ['This name is not allowed, pick another one', 'Ce pseudo n’est pas autorisé, choisis-en un autre'], playOn: ['PLAY', 'JOUER'], noCos: ['No costume', 'Sans costume'], coats: ['COATS', 'PELAGES'], costumes: ['COSTUMES', 'COSTUMES'],
   secret: ['Secret achievement', 'Exploit secret'], achUnlocked: ['ACHIEVEMENT · SKIN UNLOCKED', 'EXPLOIT · SKIN DÉBLOQUÉ'],
   tryAd: ['▶ TRY', '▶ ESSAYER'], trying: ['TRYING', 'À L’ESSAI'], trialOn: ['Skin on trial until you close the game', 'Skin à l’essai jusqu’à la fermeture du jeu'],
   adFail: ['No video available right now', 'Pas de vidéo disponible pour le moment'],
@@ -2522,7 +2577,7 @@ function win() {
   if (L.tut) {
     d.tutDone = 1; Game.tut = false;
     line2 = T('tutDoneS');
-    Game.next = () => startStory(0, false);
+    Game.next = () => requireName(() => startStory(0, false));
   } else if (Game.practice) {
     d.st.practiceDone++;
     line2 = T('practiceOk');
@@ -2661,6 +2716,7 @@ function showScr(id) { document.querySelectorAll('.scr').forEach(s => s.classLis
 function openScr(name) {
   Snd.sfx('click');
   if (name === 'tut') { startTutorial(); return; }
+  if (['cont', 'story', 'endless', 'daily'].includes(name) && !D().name && (D().tutDone || nextLevel() > 0)) { requireName(() => openScr(name)); return; }
   if (name === 'cont') { const i = nextLevel(); if (i === 0 && !D().tutDone) { startTutorial(); return; } if (i < 0) { buildStory(); showScr('s-story'); } else startStory(i); }
   else if (name === 'story') { buildStory(); showScr('s-story'); }
   else if (name === 'endless') startEndless(false);
@@ -2717,6 +2773,7 @@ function buildStory(ch) {
     g.appendChild(c);
   }
   $('chHint').textContent = T('starsHint');
+  $('bTutCh').style.display = storyCh === 0 ? '' : 'none';
 }
 
 let collF = 'all', collSel = null, collK = 'coat';
@@ -2811,7 +2868,7 @@ cv.addEventListener('pointerdown', e => { Snd.unlock(); Inp.ptr++; updDown(); if
 addEventListener('pointerup', ptrEnd); addEventListener('pointercancel', ptrEnd); addEventListener('blur', () => { Inp.ptr = 0; Inp.key = false; updDown(); });
 const JUMP_KEYS = ['Space', 'ArrowUp', 'KeyW', 'KeyZ'];
 addEventListener('keydown', e => {
-  if (document.activeElement && document.activeElement.tagName === 'INPUT') { if (e.key === 'Enter' && document.activeElement.id === 'inp') $('bName').click(); return; }
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') { if (e.key === 'Enter' && document.activeElement.id === 'inp') $('bName').click(); if (e.key === 'Enter' && document.activeElement.id === 'inpName') $('bName2').click(); return; }
   if (Portal.busy()) return;
   if (JUMP_KEYS.includes(e.code)) {
     e.preventDefault(); if (e.repeat) return; Snd.unlock();
@@ -2835,9 +2892,23 @@ function submitAll() {
   if (dd && dd.best > 0) LB.submit('daily', today(), dd.best, dd.tries);
   if (Object.values(d.lv).some(l => l && l.done)) submitStory();
 }
-function setName(v) { const n = cleanName(v); if (!n) return false; D().name = n; Save.save(); submitAll(); return true; }
+// renvoie '' si le pseudo est accepté, sinon la clé du message d'erreur
+function nameErr(v) { const n = cleanName(v); return n.length < 3 ? 'nameShort' : isBadName(n) ? 'nameBad' : ''; }
+function setName(v) { if (nameErr(v)) return false; D().name = cleanName(v); Save.save(); submitAll(); return true; }
+function requireName(next) {
+  if (D().name) return next();
+  Snd.stop(); Portal.gameplay(false); Game.state = 'menu'; Game.L = null; $('hud').classList.add('off'); $('banner').classList.add('off');
+  Game.afterName = next; $('nameErr').textContent = ''; $('inpName').value = ''; showScr('s-name'); setTimeout(() => $('inpName').focus(), 50);
+}
+$('bName2').onclick = () => {
+  const e = nameErr($('inpName').value);
+  if (e) { $('nameErr').textContent = T(e); Snd.sfx('die'); return; }
+  setName($('inpName').value); $('nameErr').textContent = ''; $('inpName').blur(); Snd.sfx('star');
+  const f = Game.afterName; Game.afterName = null; if (f) f(); else openScr('home');
+};
 $('bName').onclick = () => {
-  if (!setName($('inp').value)) { $('inp').placeholder = T('nameNeeded'); return; }
+  const ne = nameErr($('inp').value); if (ne) { $('inp').value = ''; $('inp').placeholder = T(ne === 'nameBad' ? 'nameBad' : 'nameNeeded'); return; }
+  setName($('inp').value);
   $('inp').blur(); setTimeout(() => loadLb(lbMode), 600);
 };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { Snd.unlock(); openScr(b.dataset.go); });
@@ -2851,7 +2922,7 @@ document.querySelectorAll('#collTabs button').forEach(b => b.onclick = () => { c
 document.querySelectorAll('#lbTabs button').forEach(b => b.onclick = () => loadLb(b.dataset.m));
 document.querySelectorAll('.tog,.tog2').forEach(b => b.onclick = () => { const s = D().set, k = b.dataset.s; s[k] = !s[k]; Save.save(); applySettings(); refreshToggles(); });
 $('setVol').oninput = e => { D().set.vol = +e.target.value; applySettings(); Save.save(); };
-$('setName').onchange = e => { if (setName(e.target.value)) e.target.value = D().name; };
+$('setName').onchange = e => { const ne = nameErr(e.target.value); if (ne) { toastMsg(T(ne)); e.target.value = D().name; return; } setName(e.target.value); e.target.value = D().name; };
 $('setLang').onclick = () => { LANG = LANG === 'fr' ? 'en' : 'fr'; D().set.lang = LANG; Save.save(); applyLang(); refreshToggles(); Snd.sfx('click'); };
 let resetArm = 0;
 $('bReset').onclick = () => {

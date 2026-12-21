@@ -113,6 +113,9 @@ input[type=range]{accent-color:var(--red);width:150px}
 .toast.mini .t{font-size:.68rem;color:var(--gold)}
 .namebox{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--red);border-radius:14px;padding:12px;width:min(520px,100%)}
 .namebox input[type=text]{width:min(220px,60vw);padding:9px 12px;font-size:.85rem}
+.hrow{width:min(300px,82vw);flex-wrap:nowrap}.hrow .btn.big{width:auto;min-width:0;padding-left:8px;padding-right:8px}
+#s-name input{font:900 1.2rem var(--disp);text-align:center;width:min(70vw,260px)}
+.nerr{color:#ff6b78;min-height:1.2em}
 .playdock{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));align-self:center;width:min(92%,420px);margin-top:12px;box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:5}
 .cc .try{margin-top:6px;font:900 .6rem var(--disp);padding:5px 9px;border-radius:8px;border:none;background:linear-gradient(180deg,#ffb020,#e06a00);color:#fff;cursor:pointer}
 .cc.trial{border-color:#ffb020}
