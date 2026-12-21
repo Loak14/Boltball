@@ -2243,7 +2243,7 @@ function drawCaption(L, rx) {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.globalAlpha = a;
   let fs = clamp(Math.round(Math.min(W, H * 1.6) * .06), 20, 38);
   cx.font = `900 ${fs}px "Exo 2","Arial Black",Arial`;
-  while (cx.measureText(txt).width > W * .86 && fs > 14) { fs--; cx.font = `900 ${fs}px "Exo 2","Arial Black",Arial`; }
+  const w0 = cx.measureText(txt).width; if (w0 > W * .86) { fs = Math.max(13, Math.floor(fs * W * .86 / w0)); cx.font = `900 ${fs}px "Exo 2","Arial Black",Arial`; }
   const tw = cx.measureText(txt).width, y = Math.max(78, H * .15) - (1 - a) * 10, ph = fs * 1.7;
   cx.fillStyle = 'rgba(8,6,14,.72)'; cx.beginPath(); cx.roundRect(W / 2 - tw / 2 - fs * .8, y - ph / 2, tw + fs * 1.6, ph, ph / 2); cx.fill();
   cx.strokeStyle = 'rgba(255,216,74,.55)'; cx.lineWidth = 2; cx.stroke();
@@ -2416,7 +2416,7 @@ function tutGate(L, P) {
   if (s.k === 'air') { if (P.air === 0 || (P.onG && P.x > 3200)) { Game.tutI++; return false; } if (P.onG || P.vy < 1.2) return false; }
   else if (s.k === 'info') { if (P.x < s.x) return false; }
   else { if (P.x < s.x) return false; if (!P.onG) { Game.tutI++; return false; } }
-  if (!Game.tutWait) { Snd.sfx('click'); Game.tutWait = s; Game.tutAt = performance.now(); Inp.queued = false; }
+  if (!Game.tutWait) { Snd.sfx('click'); clearTimeout(bannerTimer); $('banner').classList.add('off'); Game.tutWait = s; Game.tutAt = performance.now(); Inp.queued = false; }
   const ready = performance.now() - Game.tutAt > (s.k === 'info' ? 900 : 350);
   if (Inp.queued && ready) {
     Game.tutI++; Game.tutWait = null;
@@ -2437,11 +2437,13 @@ function drawTut(rx, ry, tm) {
   }
   const info = w && w.k === 'info', key = info ? { tap: 'iTap', hold: 'iHold', dj: 'iDj' }[w.m] : w ? (w.k === 'tap' ? 'tTap' : w.k === 'hold' ? 'tHold' : 'tAir') : '';
   const big = w ? T(key) : T('tKeep'), sub = w ? T(key + 'S') : '';
-  cx.font = `900 ${Math.round(46 + pul * 6)}px "Exo 2","Arial Black",Arial`;
+  // taille ajustée à la largeur visible (une seule mesure, pas de boucle)
+  const fit = (t, sz, mw) => { cx.font = `900 ${sz}px "Exo 2","Arial Black",Arial`; const w0 = cx.measureText(t).width; if (w0 > mw) cx.font = `900 ${Math.max(10, Math.floor(sz * mw / w0))}px "Exo 2","Arial Black",Arial`; };
+  fit(big, Math.round(46 + pul * 6), VWV * .9);
   cx.lineWidth = 7; cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.strokeText(big, cxm, 200); cx.fillStyle = '#ffd84a'; cx.fillText(big, cxm, 200);
-  if (sub) { cx.font = '900 17px "Exo 2","Arial Black",Arial'; while (cx.measureText(sub).width > VWV * .94 && parseInt(cx.font) > 11) cx.font = `900 ${parseInt(cx.font) - 1}px "Exo 2","Arial Black",Arial`; cx.lineWidth = 5; cx.strokeText(sub, cxm, 242); cx.fillStyle = '#fff'; cx.fillText(sub, cxm, 242); }
+  if (sub) { fit(sub, 17, VWV * .92); cx.lineWidth = 5; cx.strokeText(sub, cxm, 242); cx.fillStyle = '#fff'; cx.fillText(sub, cxm, 242); }
   if (info) {
-    cx.font = '900 14px "Exo 2","Arial Black",Arial'; cx.lineWidth = 4; cx.strokeText(T('iWait'), cxm, 272); cx.fillStyle = '#ff9aa8'; cx.fillText(T('iWait'), cxm, 272);
+    fit(T('iWait'), 14, VWV * .92); cx.lineWidth = 4; cx.strokeText(T('iWait'), cxm, 272); cx.fillStyle = '#ff9aa8'; cx.fillText(T('iWait'), cxm, 272);
     if (performance.now() - Game.tutAt > 900) { cx.globalAlpha = .55 + .45 * pul; cx.font = '900 15px "Exo 2","Arial Black",Arial'; cx.strokeText(T('iGo'), cxm, 304); cx.fillStyle = '#fff'; cx.fillText(T('iGo'), cxm, 304); cx.globalAlpha = 1; }
   }
 }
