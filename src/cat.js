@@ -18,22 +18,25 @@ const COS_OF = {
 };
 let ECO = false; // mode économie : moins de pixels, pas de flou lumineux, moins de particules
 const kindOf = sk => sk && COS_OF[sk.p] ? 'cos' : 'coat';
-// pelage de départ : chat noir et blanc (smoking)
-const BASE_COAT = { id: 'base', n: 'MEOW', p: 'grad', c: ['#f4f1ec', '#24212d', '#0c0b10'], tc: '#24212d', eye: '#ffd84a' };
+// pelage de départ : le chat roux du logo. Le noir et blanc reste offert à tous dans la collection.
+const BASE_COAT = { id: 'base', n: 'MEOW', p: 'grad', c: ['#fff3e2', '#ffb878', '#e8785a'], tc: '#ffb878', eye: '#a5e0c4' };
+const TUX_COAT = { id: 'tux', n: 'SMOKING', p: 'grad', c: ['#f4f1ec', '#24212d', '#0c0b10'], tc: '#24212d', eye: '#ffd84a' };
 const NO_COS = { id: 'none', n: '', p: 'none', c: ['#fff', '#fff', '#fff'] };
 
 function catCols(sk) {
-  if (sk.id === 'base') return { main: sk.c[1], light: sk.c[0], dark: sk.c[2], eye: sk.eye };
+  if (sk.eye) return { main: sk.c[1], light: sk.c[0], dark: sk.c[2], eye: sk.eye };
   return { main: sk.c[1], light: sk.c[0], dark: sk.c[2], eye: typeof sk.x === 'string' && /^#/.test(sk.x) ? sk.x : '#ffd84a' };
 }
 function isDark(hex) { if (!/^#[0-9a-f]{6}$/i.test(hex)) return false; const n = parseInt(hex.slice(1), 16); return (n >> 16 & 255) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 < 70; }
-function rim(c, r, main) { if (isDark(main)) { c.strokeStyle = 'rgba(255,243,226,.6)'; c.lineWidth = r * .08; c.stroke(); } }
+// contour : clair sur un pelage sombre, indigo sur un pelage clair. Le chat ressort sur tous les décors.
+function outl(main) { return isDark(main) ? 'rgb(176,168,172)' : '#3a2f5c'; }
+function rim(c, r, main) { c.strokeStyle = outl(main); c.lineWidth = r * .08; c.stroke(); }
 function catMain(sk, t) { return COAT_OF[sk.p] === 'rainbow' ? `hsl(${(t * 90) % 360},85%,58%)` : catCols(sk).main; }
 
 // motif du pelage, dessiné par-dessus la couleur de base (le tracé courant sert de masque)
 function furPattern(c, sk, r, t) {
   const k = catCols(sk), st = COAT_OF[sk.p] || 'solid';
-  if (sk.id === 'base') return;
+  if (sk.eye) return;
   c.save(); c.clip();
   switch (st) {
     case 'tabby':
@@ -78,14 +81,15 @@ function catHead(c, sk, hr, t, closed) {
   const k = catCols(sk), main = catMain(sk, t);
   // oreilles
   for (const [ex, tilt] of [[-.5, -.25], [.42, .2]]) {
-    c.fillStyle = main; c.beginPath(); c.moveTo((ex - .32) * hr, -.55 * hr); c.lineTo((ex + tilt * .4) * hr, -1.35 * hr); c.lineTo((ex + .36) * hr, -.62 * hr); c.closePath(); c.fill();
+    c.fillStyle = main; c.lineJoin = 'round'; c.beginPath(); c.moveTo((ex - .32) * hr, -.55 * hr); c.lineTo((ex + tilt * .4) * hr, -1.35 * hr); c.lineTo((ex + .36) * hr, -.62 * hr); c.closePath(); c.fill(); rim(c, hr * 1.3, main);
     c.fillStyle = '#ff9aa8'; c.beginPath(); c.moveTo((ex - .16) * hr, -.62 * hr); c.lineTo((ex + tilt * .35) * hr, -1.12 * hr); c.lineTo((ex + .2) * hr, -.66 * hr); c.closePath(); c.fill();
   }
   c.fillStyle = main; c.beginPath(); c.arc(0, 0, hr, 0, TAU);
   c.fill(); rim(c, hr, main); c.beginPath(); c.arc(0, 0, hr, 0, TAU); furPattern(c, sk, hr * 1.4, t);
   // museau clair
   c.fillStyle = k.light; c.beginPath(); c.ellipse(.32 * hr, .38 * hr, .52 * hr, .4 * hr, 0, 0, TAU); c.fill();
-  if (sk.id === 'base') { c.beginPath(); c.moveTo(.1 * hr, .1 * hr); c.lineTo(.32 * hr, -.75 * hr); c.lineTo(.52 * hr, .1 * hr); c.fill(); }
+  if (sk.id === 'base') { c.strokeStyle = k.dark; c.lineWidth = hr * .13; c.lineCap = 'round'; for (const [x, y, l] of [[-.02, -.88, .24], [.24, -.9, .34], [.5, -.8, .24]]) { c.beginPath(); c.moveTo(x * hr, y * hr); c.lineTo((x + .02) * hr, (y + l) * hr); c.stroke(); } }
+  if (sk.id === 'tux') { c.fillStyle = k.light; c.beginPath(); c.moveTo(.1 * hr, .1 * hr); c.lineTo(.32 * hr, -.75 * hr); c.lineTo(.52 * hr, .1 * hr); c.fill(); }
   // yeux
   if (closed) {
     c.strokeStyle = isDark(main) ? '#f4f1ec' : '#111'; c.lineWidth = hr * .12; c.lineCap = 'round';
@@ -212,22 +216,24 @@ function drawCat(c, coat, cos, r, t, spin, curl, ph) {
     c.rotate(spin);
     c.fillStyle = main; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); rim(c, r, main);
     c.beginPath(); c.arc(0, 0, r, 0, TAU); furPattern(c, coat, r, t);
+    if (coat.id === 'base') { c.strokeStyle = k.dark; c.lineWidth = r * .13; for (const a of [-2.75, -3.1, -3.45, -.3, .05]) { c.beginPath(); c.moveTo(Math.cos(a) * r * .9, Math.sin(a) * r * .9); c.lineTo(Math.cos(a) * r * .68, Math.sin(a) * r * .68); c.stroke(); } }
     // grosse tête ronde au centre, queue enroulée devant, bout clair (même pose que le logo)
     c.save(); c.translate(0, -r * .22); catHead(c, coat, r * .7, t, true); catCostume(c, cos, r * .7, t); c.restore();
     const tc = coat.tc || main;
-    c.strokeStyle = isDark(tc) ? 'rgba(255,243,226,.6)' : k.dark; c.lineWidth = r * .4; c.beginPath(); c.arc(0, 0, r * .82, .35, 2.55); c.stroke();
+    c.strokeStyle = outl(tc); c.lineWidth = r * .4; c.beginPath(); c.arc(0, 0, r * .82, .35, 2.55); c.stroke();
     c.strokeStyle = tc; c.lineWidth = r * .27; c.beginPath(); c.arc(0, 0, r * .82, .35, 2.55); c.stroke();
     c.strokeStyle = k.light; c.beginPath(); c.arc(0, 0, r * .82, 2.3, 2.55); c.stroke();
   } else {
     // ── en course : galop à 4 pattes ──
     const bob = Math.abs(Math.sin(ph)) * r * .1, sw = Math.sin(ph), sw2 = Math.sin(ph + 1.2);
-    const leg = (x, a, col) => { c.strokeStyle = col; c.lineWidth = r * .26; c.beginPath(); c.moveTo(x, r * .35 - bob); c.lineTo(x + Math.sin(a) * r * .5, r * .92 - bob * .3); c.stroke(); c.fillStyle = k.light; c.beginPath(); c.arc(x + Math.sin(a) * r * .5, r * .92 - bob * .3, r * .14, 0, TAU); c.fill(); };
+    const ol = outl(main);
+    const leg = (x, a, col) => { for (const [k1, w] of [[ol, .4], [col, .26]]) { c.strokeStyle = k1; c.lineWidth = r * w; c.beginPath(); c.moveTo(x, r * .35 - bob); c.lineTo(x + Math.sin(a) * r * .5, r * .9 - bob * .3); c.stroke(); } c.fillStyle = k.light; c.beginPath(); c.arc(x + Math.sin(a) * r * .5, r * .9 - bob * .3, r * .13, 0, TAU); c.fill(); };
     leg(r * .5, -sw * .9, k.dark); leg(-r * .75, sw2 * .9, k.dark);
     // queue
-    c.strokeStyle = coat.tc || main; c.lineWidth = r * .24;
-    c.beginPath(); c.moveTo(-r * 1.0, -r * .05 - bob); c.quadraticCurveTo(-r * 1.75, -r * .2, -r * (1.55 + .15 * Math.sin(ph * .5)), -r * 1.05 - bob); c.stroke();
+    for (const [k1, w] of [[ol, .38], [coat.tc || main, .24]]) { c.strokeStyle = k1; c.lineWidth = r * w; c.beginPath(); c.moveTo(-r * 1.0, -r * .05 - bob); c.quadraticCurveTo(-r * 1.75, -r * .2, -r * (1.55 + .15 * Math.sin(ph * .5)), -r * 1.05 - bob); c.stroke(); }
     // corps
     c.fillStyle = main; c.beginPath(); c.ellipse(-r * .2, r * .1 - bob, r * .98, r * .52, 0, 0, TAU); c.fill(); rim(c, r, main); c.beginPath(); c.ellipse(-r * .2, r * .1 - bob, r * .98, r * .52, 0, 0, TAU); furPattern(c, coat, r, t);
+    if (coat.id === 'base') { c.strokeStyle = k.dark; c.lineWidth = r * .14; for (const x of [-.75, -.42, -.09]) { c.beginPath(); c.moveTo(x * r, -r * .34 - bob); c.lineTo((x - .06) * r, r * .0 - bob); c.stroke(); } }
     c.fillStyle = k.light; c.beginPath(); c.ellipse(r * .45, r * .25 - bob, r * .35, r * .3, 0, 0, TAU); c.fill();
     leg(r * .3, sw * .9, main); leg(-r * .95, -sw2 * .9, main);
     c.save(); c.translate(r * .72, -r * .42 - bob); c.rotate(-.05 + sw * .04); catHead(c, coat, r * .56, t, false); catCostume(c, cos, r * .56, t); c.restore();

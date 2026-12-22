@@ -1,15 +1,13 @@
 // ════════════════════════════════════════════════════════════════
-//  AUDIO : musique par niveau + effets sonores
-//  La boucle musicale (16 mesures) est calculée une fois hors ligne puis jouée
-//  comme un seul son en boucle : aucun travail audio pendant le jeu.
+//  AUDIO : lecture des musiques (voir music.js) + effets sonores
+//  Chaque musique est calculée une fois puis jouée comme un seul son en boucle : aucun travail audio pendant le jeu.
 // ════════════════════════════════════════════════════════════════
 const Snd = (() => {
-  let ac = null, master, mus, sfx, noise, timer = 0;
+  let ac = null, master, mus, sfx, noise;
   let A = null, NZ = null;       // contexte et bruit utilisés par les instruments (temps réel ou hors ligne)
-  let seq = null;                // séquenceur temps réel (secours si le rendu hors ligne est indisponible)
-  let src = null, tok = 0, noOffline = false;
-  const cache = new Map();       // clé -> { pr, buf }
-  const BARS = 16, MUS_VOL = .55;
+  let src = null, sg = null, lp = null, tok = 0;
+  const cache = new Map();       // univers|tempo|boss -> { pr, pcm, buf }
+  const MUS_VOL = .6;
   const S = { music: true, sfx: true, vol: .8 };
   let muted = false;
 
@@ -23,14 +21,13 @@ const Snd = (() => {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
       ac = new AC();
       master = ac.createGain(); master.gain.value = muted ? 0 : S.vol; master.connect(ac.destination);
-      mus = ac.createGain(); mus.gain.value = MUS_VOL; mus.connect(master);
+      mus = ac.createGain(); mus.gain.value = MUS_VOL; lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 16000; lp.Q.value = .7; mus.connect(lp); lp.connect(master);
       sfx = ac.createGain(); sfx.gain.value = .9; sfx.connect(master);
       noise = mkNoise(ac); A = ac; NZ = noise;
     }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running') ac.resume();
     return ac;
   }
-  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
   // ── instruments ──
   function osc(dest, type, f1, f2, t, dur, vol, att = .004) {
@@ -49,105 +46,52 @@ const Snd = (() => {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     n.connect(g); g.connect(dest); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
   }
-  function bass(dest, t, m, dur, vol) {
-    const o = A.createOscillator(), f = A.createBiquadFilter(), g = A.createGain();
-    o.type = 'sawtooth'; o.frequency.value = hz(m);
-    f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(160, t + dur); f.Q.value = 6;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(f); f.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .02);
+  // ── boucle musicale : calculée une fois par univers dans un Worker (ou par petits lots si indisponible) ──
+  const SR = 32000;
+  let wk = null, wkBad = false, jobs = 0; const waiting = new Map();
+  function worker() {
+    if (wk || wkBad) return wk;
+    try {
+      const code = 'const M=(' + MUSIC.toString() + ')();onmessage=e=>{const [id,w,b,x,sr]=e.data;try{const g=M.render(w,b,x,sr);let r;while(!(r=g.next()).done);postMessage([id,r.value[0],r.value[1]],[r.value[0].buffer,r.value[1].buffer])}catch(q){postMessage([id])}}';
+      wk = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+      wk.onmessage = e => { const f = waiting.get(e.data[0]); waiting.delete(e.data[0]); if (f) e.data[1] ? f.ok([e.data[1], e.data[2]]) : f.slow(); };
+      wk.onerror = () => { wkBad = true; wk = null; for (const f of waiting.values()) f.slow(); waiting.clear(); };
+    } catch (e) { wkBad = true; wk = null; }
+    return wk;
   }
-
-  // ── motif musical déterministe par niveau ──
-  function makePattern(seed, world, boss) {
-    const r = rngOf(seed);
-    const W = WORLDS[world] || WORLDS[0];
-    const scale = W.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
-    const progs = W.minor ? [[0, 5, 3, 4], [0, 3, 5, 4], [0, 6, 5, 4], [0, 4, 5, 3]] : [[0, 4, 5, 3], [0, 5, 3, 4], [0, 3, 4, 4]];
-    const prog = progs[Math.floor(r() * progs.length)];
-    const bassRh = []; for (let i = 0; i < 16; i++) bassRh.push(i % 4 === 0 || (i % 2 === 0 && r() < .55) || (i % 4 === 3 && r() < .3));
-    const arpShape = [0, 2, 4, 2, 4, 6, 4, 2].map(v => v + (r() < .3 ? 7 : 0));
-    const kickX = []; for (let i = 0; i < 16; i++) kickX.push(i % 4 === 0 || (boss && i % 4 === 2) || (i === 14 && r() < .5));
-    const lead = r() < .5 ? 'square' : 'triangle';
-    // mélodie sur 2 mesures : notes longues sur les temps, quelques croches entre
-    const mel = []; let cur = 4;
-    for (let i = 0; i < 32; i++) {
-      if (i % 4 === 0 || (i % 2 === 0 && r() < .45)) { cur = clamp(cur + Math.floor(r() * 5) - 2, 0, 9); mel.push(cur); } else mel.push(null);
-    }
-    return { root: W.root, scale, prog, bassRh, arpShape, kickX, lead, boss, mel };
-  }
-  function noteOf(p, deg, oct) { const n = p.scale.length; const o = Math.floor(deg / n); return p.root + oct * 12 + o * 12 + p.scale[((deg % n) + n) % n]; }
-
-  function playStep(p, bpm, i, t, dest) {
-    const s = i % 16, bar = Math.floor(i / 16), sd = 60 / bpm / 4;
-    const deg = p.prog[bar % p.prog.length];
-    if (p.kickX[s]) osc(dest, 'sine', 150, 42, t, .32, .9);
-    if (s === 4 || s === 12) nz(dest, t, .16, .35, 1200, 6000);
-    if (s % 2 === 1) nz(dest, t, .05, .13, 7000);
-    if (p.boss && s % 2 === 0) nz(dest, t, .03, .06, 9000);
-    if (p.bassRh[s]) bass(dest, t, noteOf(p, deg, -2), sd * 1.7, .32);
-    // l'arpège joue dès la première mesure : on meurt souvent, l'intro doit déjà sonner plein
-    osc(dest, p.lead, hz(noteOf(p, deg + p.arpShape[s % 8], 0)), 0, t, sd * .9, bar >= 1 ? .05 : .04, .002);
-    if (s % 8 === 0) osc(dest, 'triangle', hz(noteOf(p, deg + 4, 1)), 0, t, sd * 6, .03, .02);
-    // la mélodie entre après 2 mesures et monte d'une octave toutes les 8
-    if (bar >= 2) { const m = p.mel[i % 32]; if (m !== null) osc(dest, 'sawtooth', hz(noteOf(p, deg + m, bar % 16 >= 8 ? 2 : 1)), 0, t, sd * 1.8, .028, .01); }
-    // roulement de caisse claire à la fin de chaque phrase de 4 mesures
-    if (bar % 4 === 3 && s >= 12) nz(dest, t, .08, .16 + (s - 12) * .05, 1500, 7000);
-  }
-
-  // ── rendu hors ligne de la boucle (par petits lots pour ne pas bloquer l'affichage) ──
-  function render(seed, bpm, world, boss) {
-    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!OAC || noOffline) return null;
-    return new Promise((res, rej) => {
-      let off, nb;
-      const sr = ac.sampleRate, sd = 60 / bpm / 4, n = BARS * 16;
-      try { off = new OAC(1, Math.ceil(n * sd * sr), sr); nb = mkNoise(off); } catch (e) { return rej(e); }
-      const pat = makePattern(seed, world, boss);
-      let i = 0;
-      const chunk = () => {
-        try {
-          A = off; NZ = nb;
-          const end = Math.min(n, i + 24);
-          for (; i < end; i++) playStep(pat, bpm, i, i * sd, off.destination);
-        } catch (e) { A = ac; NZ = noise; return rej(e); }
-        A = ac; NZ = noise;
-        if (i < n) return setTimeout(chunk, 0);
-        try {
-          off.oncomplete = e => res(e.renderedBuffer);
-          const pr = off.startRendering(); if (pr && pr.then) pr.then(res, rej);
-        } catch (e) { rej(e); }
-      };
-      chunk();
+  function render(world, bpm, boss) {
+    return new Promise((ok, ko) => {
+      const slow = () => { let g; try { g = MUSIC().render(world, bpm, boss, SR); } catch (e) { return ko(e); } const go = () => { try { const r = g.next(); r.done ? ok(r.value) : setTimeout(go, 8); } catch (e) { ko(e); } }; go(); };
+      if (!worker()) return slow();
+      const id = ++jobs; waiting.set(id, { ok, slow }); wk.postMessage([id, world, bpm, !!boss, SR]);
     });
   }
-  function entry(seed, bpm, world, boss) {
-    const key = [seed, bpm, world, boss ? 1 : 0].join('|');
+  function entry(world, bpm, boss) {
+    const key = world + '|' + bpm + '|' + (boss ? 1 : 0);
     let e = cache.get(key);
-    if (e) return e;
-    const pr = render(seed, bpm, world, boss);
-    if (!pr) return null;
-    e = { pr, buf: null, key };
-    cache.set(key, e);
-    pr.then(buf => { e.buf = buf; for (const k of cache.keys()) { if (cache.size <= 3) break; if (k !== key) cache.delete(k); } },
-      () => { cache.delete(key); noOffline = true; });
+    if (e) { cache.delete(key); cache.set(key, e); return e; } // la plus récente en dernier
+    e = { key, pcm: null, buf: null }; cache.set(key, e);
+    for (const k of cache.keys()) { if (cache.size <= 3) break; if (k !== key && k !== cur.key) cache.delete(k); }
+    e.pr = render(world, bpm, boss).then(d => { e.pcm = d; return e; });
+    e.pr.catch(() => cache.delete(key));
     return e;
   }
-
-  // ── séquenceur temps réel (secours) ──
-  function tick() {
-    if (!seq || !ac) return;
-    const sd = 60 / seq.bpm / 4;
-    while (seq.nextT < ac.currentTime + .14) {
-      if (seq.nextT >= ac.currentTime - .02) playStep(seq.pat, seq.bpm, seq.step, seq.nextT, mus);
-      seq.step++; seq.nextT += sd;
-    }
+  function bufferOf(e) {
+    if (!e.buf) { const [L, R] = e.pcm; e.buf = ac.createBuffer(2, L.length, SR); e.buf.getChannelData(0).set(L); e.buf.getChannelData(1).set(R); e.pcm = null; }
+    return e.buf;
   }
-  function live(seed, bpm, world, boss, offsetSec) {
-    const sd = 60 / bpm / 4, startT = ac.currentTime + .03 - offsetSec;
-    const step = Math.max(0, Math.ceil(offsetSec / sd - 1e-6));
-    seq = { bpm, startT, step, nextT: startT + step * sd, pat: makePattern(seed, world, boss) };
-    mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setValueAtTime(MUS_VOL, ac.currentTime);
-    tick(); timer = setInterval(tick, 25);
+  // morceau en cours et position dans la boucle : la musique continue d'un essai à l'autre
+  const cur = { key: '', pos: 0, at: 0, dur: 0 };
+  function songPos() { return src && cur.dur ? (cur.pos + ac.currentTime - cur.at) % cur.dur : cur.pos; }
+  function tone(freq, vol, sec) {
+    const t = ac.currentTime;
+    lp.frequency.cancelScheduledValues(t); lp.frequency.setValueAtTime(Math.max(60, lp.frequency.value), t); lp.frequency.exponentialRampToValueAtTime(freq, t + sec);
+    mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(mus.gain.value, t); mus.gain.linearRampToValueAtTime(vol, t + sec);
+  }
+  function drop(sec) {
+    if (!src) return;
+    const s = src, g = sg; cur.pos = songPos(); src = sg = null;
+    try { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0, t + sec); s.stop(t + sec + .02); } catch (e) { }
   }
 
   return {
@@ -156,36 +100,33 @@ const Snd = (() => {
     setVol(v) { S.vol = v; if (master && !muted) master.gain.value = v; },
     // coupe tout le son (pendant une pub du portail)
     mute(m) { muted = !!m; if (master) master.gain.value = muted ? 0 : S.vol; },
-    // Prépare la boucle d'un niveau à l'avance (pendant l'écran de fin du précédent)
-    prepare(seed, bpm, world, boss) { if (S.music && ac) entry(seed, bpm, world, boss); },
-    start(seed, bpm, world, boss, offsetSec = 0) {
-      this.stop(true);
+    // calcule à l'avance la musique d'un univers
+    prepare(world, bpm, boss) { if (S.music) entry(world, bpm, boss).pr.catch(() => { }); },
+    // t = temps de jeu du niveau (s) : les temps forts tombent toujours sur ceux du niveau.
+    // Après une mort ou d'un niveau au suivant, le morceau reprend à la mesure suivante au lieu de repartir du début.
+    start(world, bpm, boss, t = 0) {
+      const my = ++tok;
       if (!S.music || !ctx()) return;
-      const my = ++tok, asked = ac.currentTime;
-      const play = buf => {
+      const asked = ac.currentTime, e = entry(world, bpm, boss);
+      const play = () => {
         if (my !== tok || !S.music) return;
-        const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(mus);
-        mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setValueAtTime(MUS_VOL, ac.currentTime);
-        s.start(0, (offsetSec + ac.currentTime - asked) % buf.duration); src = s;
+        const buf = bufferOf(e), bar = 240 / bpm, now = ac.currentTime + .01, late = now - asked, same = cur.key === e.key;
+        const from = same ? Math.ceil(songPos() / bar - .05) * bar : 0;
+        drop(same ? .03 : .4);
+        const pos = (((from + (t + late) % bar) % buf.duration) + buf.duration) % buf.duration;
+        const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = buf; n.loop = true; n.connect(g); g.connect(mus);
+        g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + (same ? .02 : .25));
+        n.start(now, pos); src = n; sg = g;
+        cur.key = e.key; cur.pos = pos; cur.at = now; cur.dur = buf.duration;
+        tone(16000, MUS_VOL, .05);
       };
-      const e = entry(seed, bpm, world, boss);
-      if (!e) return live(seed, bpm, world, boss, offsetSec);
-      if (e.buf) return play(e.buf);
-      e.pr.then(play, () => { if (my === tok) live(seed, bpm, world, boss, offsetSec + ac.currentTime - asked); });
+      if (e.buf || e.pcm) play(); else e.pr.then(play, () => { });
     },
-    stop(now) {
-      tok++;
-      clearInterval(timer); timer = 0;
-      if (!ac) { seq = null; return; }
-      if (src) {
-        const s = src; src = null;
-        try { if (now) s.stop(); else { mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setValueAtTime(mus.gain.value, ac.currentTime); mus.gain.linearRampToValueAtTime(0, ac.currentTime + .05); s.stop(ac.currentTime + .07); } } catch (e) { }
-      }
-      if (seq) { mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setValueAtTime(mus.gain.value, ac.currentTime); mus.gain.linearRampToValueAtTime(0, ac.currentTime + .05); }
-      seq = null;
-    },
-    playing() { return !!seq || !!src; },
-    mode() { return src ? 'boucle' : seq ? 'direct' : ''; },
+    // la musique s'étouffe sans s'arrêter (mort, fin de niveau)
+    muffle(deep) { tok++; if (ac && src) tone(deep ? 420 : 900, MUS_VOL * (deep ? .7 : .45), .09); },
+    stop(now) { tok++; if (ac) drop(now ? .01 : .06); },
+    playing() { return !!src; },
+    info() { return { key: cur.key, pos: +(ac ? songPos() : 0).toFixed(2), dur: cur.dur, on: !!src, prêts: [...cache.values()].filter(e => e.buf || e.pcm).length }; },
     // ── effets ──
     sfx(name) {
       if (!S.sfx || !ctx()) return;

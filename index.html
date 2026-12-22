@@ -678,17 +678,259 @@ const SEEDFIX = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 const COINS = [[1104,204,2362,245,3125,164],[1402,207,2561,129,3321,143],[995,204,3249,162,4301,231],[1006,208,2000,190,4711,183],[1302,160,1984,182,3779,254],[1105,260,3315,155,4464,190],[1640,188,3024,190,4606,211],[1237,200,2711,206,3724,197],[934,139,3233,252,4939,185],[3456,154,8024,169,13810,144],[971,184,2347,220,4434,206],[1631,245,2836,141,4054,281],[1349,238,2849,177,4645,243],[1355,201,2565,159,4587,196],[1481,179,3254,191,4097,185],[1041,81,3168,196,4989,217],[831,205,3578,213,5594,212],[1884,141,2786,207,4772,213],[2292,134,3982,206,5340,161],[3753,188,10501,189,16549,110],[2093,125,2681,192,5376,140],[1353,266,3250,261,4940,192],[1090,204,3574,243,4513,226],[1033,126,3375,222,5412,208],[2492,199,3181,182,6292,151],[1531,213,4334,175,4984,189],[1236,245,3742,193,5735,229],[895,157,3405,238,5111,288],[2138,219,4411,159,6606,135],[4716,142,9110,133,19197,148],[1561,235,4396,111,5270,198],[1409,157,4199,248,6025,180],[1711,177,3531,181,6599,211],[1066,183,4060,201,6141,130],[2745,181,3247,211,5285,135],[1118,208,3523,190,6455,253],[2775,204,3347,168,6114,297],[2602,215,4105,76,6596,149],[2649,198,5210,189,5602,213],[2584,132,8864,159,16019,180],[1489,170,3299,217,6597,189],[3049,211,4311,105,7480,120],[1666,142,3491,219,6997,230],[1060,183,4360,185,7055,160],[1771,139,5708,51,7060,113],[1793,181,3868,244,6753,223],[1831,153,4956,188,8625,199],[2576,133,4676,151,7736,204],[888,204,4184,209,8832,204],[8231,142,12478,99,20994,135],[3042,201,5897,163,6880,172],[2983,159,4761,93,8096,181],[1761,210,4732,173,7734,201],[923,183,4158,195,8513,192],[3540,192,4047,103,8712,145],[1948,232,5549,223,6702,192],[1891,189,3998,165,7086,246],[1746,213,6416,217,6873,133],[1391,162,6802,220,7815,199],[2727,118,15503,173,23851,157],[1721,141,5838,219,8688,181],[1540,123,5844,226,8419,187],[3583,217,6814,151,7452,132],[2767,196,4048,188,7939,315],[1145,201,5537,205,9196,149],[3862,124,6599,191,7468,187],[3876,133,5744,170,9155,153],[2024,91,7289,156,10629,122],[1672,256,6429,250,9882,134],[6672,115,19376,104,21099,183],[3173,129,4439,198,7706,131],[2753,92,7115,125,7759,223],[1709,177,7412,191,8169,158],[3924,180,5621,187,10995,247],[2474,132,7738,129,11034,146],[1770,147,6649,219,8753,243],[2362,20,7448,133,9327,105],[3477,240,7958,196,10977,127],[3472,81,5208,176,11727,191],[3762,113,13838,160,25999,77],[2847,188,5282,119,9978,199],[2936,140,5107,204,8315,219],[2496,160,7056,159,11395,190],[3628,146,5115,204,9744,194],[3037,197,8329,216,10949,124],[1969,234,8162,189,9480,206],[4765,143,5319,184,9798,216],[2189,132,6988,151,10091,206],[4977,181,8577,185,9405,162],[8440,101,16521,136,22857,201],[2897,190,7119,139,9071,216],[2624,156,5266,94,11415,140],[1536,136,7285,61,11178,183],[2824,181,5887,120,12453,195],[1766,16,7314,124,10424,215],[5049,167,8335,165,12710,204],[4158,156,8362,226,9834,143],[2926,189,6401,170,11668,170],[1687,195,6729,231,14343,180],[2925,124,14352,122,31068,117]];
 
 // ════════════════════════════════════════════════════════════════
-//  AUDIO : musique par niveau + effets sonores
-//  La boucle musicale (16 mesures) est calculée une fois hors ligne puis jouée
-//  comme un seul son en boucle : aucun travail audio pendant le jeu.
+//  MUSIQUES : un thème original par univers, 32 mesures, joué en boucle.
+//  Écrit en notes, synthétisé ici (aucun fichier audio, aucun téléchargement).
+//  MUSIC() est autonome : son texte est aussi envoyé tel quel à un Worker (voir audio.js).
+//
+//  Notation : « d5.2 » = ré 5 pendant 2 croches, « - » = silence, « | » = barre de mesure (8 croches).
+//  Forme : A · A orné · B · A plein. Tempos fixés par WORLDS (les niveaux sont calés dessus : ne pas les changer ici).
+// ════════════════════════════════════════════════════════════════
+function MUSIC() {
+  const SONGS = [
+    // 1 LES TOITS : jazz de chat de gouttière, contrebasse qui marche, clarinette et vibraphone
+    { sw: .62, lead: 'clar', lead2: 'vibe', comp: 'jazz', compI: 'vibe', bass: 'walk', bassI: 'upr', rev: .22,
+      dr: { K: 'x.......x.....x.', C: '....x.......x...', R: 'x...x.x.x...x.x.', H: '....x.......x...' },
+      A: ['Am Am Dm E7 Am F E7 Am', 'a4 c5 e5.2 d#5 e5 c5.2 | a4 c5 e5.2 g5 e5.3 | d5 f5 a5.2 g#5 a5 f5.2 | e5 g#4 b4 d5 c5.2 b4.2 | a4 c5 e5.2 d#5 e5 a5.2 | g5 f5 e5 f5 c5.2 a4.2 | b4 d5 f5 d5 g#4.2 b4.2 | a4.3 e4 a4.2 -.2'],
+      B: ['Dm G7 C F Dm E7 Am E7', 'd5.3 e5 f5.2 a5.2 | g5.3 f5 d5.2 b4.2 | c5.3 d5 e5.2 g5.2 | f5.3 e5 c5.2 a4.2 | d5 f5 a5.2 a5 g5 f5.2 | e5 g#5 b5.2 d6 b5 g#5.2 | a5.2 e5.2 c5.2 a4.2 | b4.2 d5.2 e5.2 g#4.2'] },
+    // 2 LA FORÊT : flûte et harpe, danse de lutins
+    { sw: .5, lead: 'flute', lead2: 'harp', comp: 'arp', compI: 'harp', bass: 'root5', bassI: 'upr', rev: .3, fx: 'bird',
+      dr: { D: 'x.....x...x.....', T: '....x..x....x.x.', S: 'x.x.x.x.x.x.x.x.' },
+      A: ['Em C G D Em C D G', 'e5 g5 b5.2 a5 g5 a5.2 | g5 e5 g5.2 e5 d5 c5.2 | b4 d5 g5.2 g5 a5 b5.2 | a5.3 g5 f#5.2 d5.2 | e5 g5 b5.2 d6 b5 a5.2 | g5 a5 g5 e5 c5.2 e5.2 | d5 f#5 a5.2 c6 a5 f#5.2 | g5.6 -.2'],
+      B: ['C D Bm Em C D G D', 'e5.2 g5 e5 c6.2 b5 a5 | a5.2 f#5 a5 d6.2 c6 a5 | b5.2 a5 f#5 d5.2 f#5.2 | g5.3 f#5 e5.4 | e5 g5 c6.2 b5 c6 e6.2 | d6 c6 a5.2 f#5 a5 c6.2 | b5.3 a5 g5.2 d5.2 | a5.2 f#5.2 d5.2 e5 f#5'] },
+    // 3 LE PORT : chanson de marins, accordéon et pas lourds
+    { sw: .56, lead: 'accor', lead2: 'fiddle', comp: 'oom', compI: 'accor', bass: 'oom', bassI: 'tuba', rev: .16, fx: 'bell',
+      dr: { K: 'x.......x.......', C: '....x.......x...', M: '....x.......x..x', S: '..x...x...x...x.' },
+      A: ['Dm Dm C Dm F C Am Dm', 'd5.2 d5 e5 f5.2 e5 d5 | a5.2 a5 g5 f5.2 d5.2 | c5.2 c5 d5 e5.2 d5 c5 | d5 e5 f5 e5 d5.4 | f5.2 f5 g5 a5.2 g5 f5 | e5.2 g5 e5 c5.2 c5 d5 | e5.2 c5 e5 a4.2 b4 c5 | d5.2 d5.2 d5.4'],
+      B: ['F C Dm Am Bb F C A7', 'a5.3 a5 c6.2 a5.2 | g5.3 e5 c5.2 g5.2 | f5.3 e5 d5.2 f5.2 | e5.4 a4.2 e5.2 | d5 f5 bb5.2 a5 bb5 d6.2 | c6 a5 f5.2 a5.4 | g5 e5 g5.2 c6 bb5 g5.2 | a5.2 e5.2 c#5.2 e5.2'] },
+    // 4 LE DÉSERT : mode oriental, oud, flûte ney et darbouka
+    { sw: .5, lead: 'oud', lead2: 'ney', comp: 'drone', compI: 'str', bass: 'maq', bassI: 'syn', rev: .26,
+      dr: { D: 'x.....x.x.......', T: '..x...x...x.x.x.', S: 'x.xxx.xxx.xxx.xx', K: 'x.......x.......' },
+      A: ['D D Eb D Gm Eb Cm D', 'd5.2 eb5 f#5 g5.2 f#5 eb5 | d5 eb5 d5 c5 d5.4 | g5.2 a5 bb5 a5.2 g5 f#5 | eb5 f#5 eb5 d5 d5.4 | bb5.2 a5 g5 a5.2 bb5 a5 | g5 a5 g5 f#5 eb5.2 g5.2 | c6.2 bb5 a5 g5.2 eb5.2 | f#5 g5 f#5 eb5 d5.4'],
+      B: ['Gm Gm Cm D Eb Gm Cm D', 'd6.3 c6 bb5.2 a5.2 | g5 a5 bb5 c6 d6.4 | eb6.3 d6 c6.2 bb5.2 | a5 bb5 a5 g5 f#5.4 | g5.2 bb5.2 eb6.2 d6 c6 | bb5.2 a5.2 g5.4 | c6 bb5 a5 g5 eb5 f#5 g5 a5 | f#5.2 eb5.2 d5.4'] },
+    // 5 LES SOMMETS : boîte à musique, grelots et cordes
+    { sw: .5, lead: 'bell', lead2: 'str', comp: 'arp', compI: 'glass', pad: 1, bass: 'oct', bassI: 'syn', rev: .36,
+      dr: { K: 'x...x...x...x...', C: '....x.......x...', J: 'x.x.x.x.x.x.x.x.', H: '..x...x...x...x.' },
+      A: ['F C Dm Bb F C Bb C', 'c6.2 a5 c6 f6.2 e6 c6 | d6.2 c6 g5 c6.4 | a5 d6 f6.2 e6 d6 a5.2 | bb5.2 d6 c6 bb5.2 a5 g5 | c6.2 a5 c6 f6.2 g6 a6 | g6.3 e6 c6.4 | d6 f6 bb5 d6 c6 bb5 a5 bb5 | g5.2 c6.2 e6.2 g5.2'],
+      B: ['Dm Am Bb F Gm Am Bb C', 'f6.4 e6.2 d6.2 | e6.4 c6.2 a5.2 | d6.4 c6.2 bb5.2 | c6.6 a5.2 | bb5.2 d6.2 g6.4 | a6.2 g6.2 e6.2 c6.2 | f6.2 d6 f6 g6.2 f6 d6 | e6.4 g6.4'] },
+    // 6 L'USINE : mécanique bien huilée, xylophone, tuba et coups de métal
+    { sw: .5, lead: 'xylo', lead2: 'clar', comp: 'oom', compI: 'stab', bass: 'oom', bassI: 'tuba', rev: .12,
+      dr: { K: 'x...x...x...x...', M: '....x.......x...', N: '..x.......x..x..', W: 'x.xx..x.x.xx..x.', H: '..x...x...x...x.' },
+      A: ['Cm Cm G7 G7 Cm Fm G7 Cm', 'c5 eb5 g5 eb5 c6 g5 eb5 g5 | c5 eb5 g5 c6 b5.2 c6.2 | d5 f5 ab5 f5 b5 ab5 f5 d5 | g5 b5 d6 b5 f5.2 d5.2 | c5 eb5 g5 eb5 c6 eb6 d6 c6 | c6 ab5 f5 ab5 c6.2 ab5.2 | b5 g5 d5 f5 ab5 g5 f5 d5 | c5.2 g5.2 c5.2 -.2'],
+      B: ['Ab Eb Bb Cm Ab Fm G7 G7', 'c6.2 ab5 c6 eb6.2 c6.2 | bb5.2 g5 bb5 eb6.2 bb5.2 | d6.2 bb5 d6 f6.2 d6.2 | eb6 d6 c6 b5 c6.4 | c6 eb6 ab6.2 g6 eb6 c6.2 | ab5 c6 f6.2 eb6 c6 ab5.2 | b5 d6 g6.2 f6 d6 b5.2 | g5 ab5 a5 bb5 b5.2 d6.2'] },
+    // 7 LA FÊTE FORAINE : orgue de manège
+    { sw: .5, lead: 'calli', lead2: 'bell', comp: 'oom', compI: 'calli', bass: 'oom', bassI: 'tuba', rev: .2,
+      dr: { K: 'x.......x.......', M: '....x.......x...', Y: '....x.......x...', S: '..x...x...x...x.', O: '............x...' },
+      A: ['C E7 Am D7 F C G7 C', 'e5 f5 f#5 g5 c6.2 g5.2 | e5 f5 e5 g#5 b5.2 g#5.2 | a5 b5 c6 b5 a5.2 e5.2 | f#5 g5 a5 c6 a5.2 f#5.2 | f5 a5 c6 a5 f6.2 c6.2 | e6 d#6 e6 c6 g5.2 e5.2 | d5 g5 b5 d6 f6 d6 b5 g5 | c6.2 g5.2 c6.2 -.2'],
+      B: ['F Fm C A7 D7 G7 C G7', 'a5.3 g#5 a5.2 c6.2 | ab5.3 g5 ab5.2 c6.2 | g5.3 f#5 g5.2 e6.2 | c#6.2 a5.2 e5.2 g5.2 | f#5 a5 d6 a5 c6.2 a5.2 | f5 g5 b5 g5 d6.2 b5.2 | e6.2 c6 e6 g6.2 e6 c6 | d6.2 b5.2 g5.2 f5.2'] },
+    // 8 L'ESPACE : synthés planants, arpège rapide, thérémine
+    { sw: .5, lead: 'there', lead2: 'chip', comp: 'arp16', compI: 'chip', pad: 1, bass: 'eight', bassI: 'syn', rev: .38,
+      dr: { K: 'x...x...x...x...', C: '....x.......x...', H: '..x...x...x...x.', Q: 'x.xxx.xxx.xxx.xx' },
+      A: ['C#m A E B C#m A B C#m', 'g#5.3 e5 c#6.4 | b5.2 a5.2 e5.4 | g#5.3 b5 e6.4 | d#6.2 c#6.2 b5.4 | c#6.3 d#6 e6.2 c#6.2 | a5.3 b5 c#6.2 e6.2 | d#6.4 b5.2 f#5.2 | g#5.6 -.2'],
+      B: ['F#m C#m A B F#m G#m A B', 'a5.2 c#6.2 f#6.4 | e6.3 d#6 c#6.4 | c#6.2 e6.2 a6.4 | f#6.3 e6 d#6.4 | a6.2 g#6.2 f#6.2 c#6.2 | d#6.2 b5.2 g#5.4 | a5.2 b5.2 c#6.2 e6.2 | d#6.4 f#6.4'] },
+    // 9 LE VOLCAN : tambours de guerre et cuivres
+    { sw: .5, lead: 'brass', lead2: 'choir', comp: 'stab', compI: 'brass', pad: 1, bass: 'gallop', bassI: 'dist', rev: .22,
+      dr: { G: 'x..x..x.x..x..x.', L: '....x.x.....x.xx', K: 'x...x...x...x...', M: '....x.......x...', H: '..x...x...x...x.' },
+      A: ['Em Em F Em Em C F Em', 'e5.2 e5 f5 e5.2 b4.2 | e5 g5 f5 e5 d5.2 e5.2 | f5.2 f5 g5 a5.2 f5.2 | e5.3 d5 b4.4 | e5.2 e5 f5 e5.2 b5.2 | c6 b5 g5.2 e5.2 g5.2 | a5 g5 f5.2 c5.2 f5.2 | e5.6 -.2'],
+      B: ['Am Em F C Am F B7 B7', 'c6.3 b5 a5.2 e5.2 | b5.3 a5 g5.2 e5.2 | a5.2 c6.2 f6.2 e6 c6 | g5.2 c6.2 e6.4 | e6.2 c6 a5 e6.2 a6.2 | f6.2 c6 a5 f6.2 a6.2 | b5.2 d#6.2 f#6.2 a6.2 | a6 f#6 d#6 b5 f#5.2 b5.2'] },
+    // 10 L'ORAGE : grand final, cordes, clavecin et chœur
+    { sw: .5, lead: 'fiddle', lead2: 'brass', comp: 'arp16', compI: 'harps', pad: 1, bass: 'gallop', bassI: 'dist', rev: .3, fx: 'thunder',
+      dr: { K: 'x...x...x...x...', M: '....x.......x...', H: '..x...x...x...x.', G: 'x.......x.....x.', Q: 'x.xxx.xxx.xxx.xx' },
+      A: ['F#m D A E F#m D E C#7', 'f#5.2 c#6.4 b5 a5 | a5.2 f#5.2 d6.4 | c#6.2 a5.2 e6.3 d6 | b5.4 g#5.2 b5.2 | c#6.2 f#6.4 e6 d6 | d6.2 f#6.2 a6.2 g#6 f#6 | e6.3 d6 b5.2 e6.2 | f6.4 c#6.2 g#5.2'],
+      B: ['D E F#m A Bm C#7 D C#7', 'a6.4 f#6.2 d6.2 | g#6.4 e6.2 b5.2 | a6.2 g#6 f#6 c#6.4 | e6.2 c#6.2 a5.2 e6.2 | d6.2 f#6.2 b6.3 a6 | g#6.2 f6.2 c#6.4 | f#6 e6 d6 a5 f#6 e6 d6 a5 | f6.2 g#6.2 c#6.2 g#5.2'] },
+  ];
+  // mixage mesuré par tools/mix.py : [mélodie, contre-chant, accords, basse, batterie]
+  const MIX = [[1.21, 1.56, 1.24, 1.80, 0.92], [0.93, 4.40, 2.40, 2.18, 0.94], [3.30, 2.80, 3.52, 1.85, 0.94], [4.71, 1.09, 3.07, 1.80, 0.80], [1.10, 4.30, 1.54, 1.91, 0.72], [1.61, 1.08, 8.69, 1.98, 0.68], [1.31, 0.99, 1.64, 1.88, 0.93], [0.85, 4.24, 2.48, 1.53, 0.69], [2.77, 2.17, 2.31, 1.24, 0.42], [3.39, 3.31, 3.12, 1.22, 0.46]];
+  const PC = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+  function midi(s) { let p = PC[s[0]], i = 1; if (s[1] === '#') { p++; i = 2; } else if (s[1] === 'b') { p--; i = 2; } return p + 12 * (+s.slice(i) + 1); }
+  function chord(s) { const m = /^([A-G])([#b]?)(m?)(7?)$/.exec(s), r = PC[m[1].toLowerCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); return { r: (r + 12) % 12, t: [0, m[3] ? 3 : 4, 7].concat(m[4] ? [10] : []) }; }
+  function melody(str) {
+    const out = []; let t = 0;
+    str.split('|').forEach((bar, b) => { for (const tk of bar.trim().split(/\s+/)) { const [n, d] = tk.split('.'), du = d ? +d : 1; if (n !== '-') out.push([t, midi(n), du]); t += du; } if (t !== (b + 1) * 8) throw new Error('mesure ' + (b + 1) + ' fausse : ' + bar); });
+    return out;
+  }
+
+  // ── timbres : harmoniques + enveloppe (secondes) ──
+  const saw = n => Array.from({ length: n }, (_, i) => 1 / (i + 1)), sq = n => Array.from({ length: n }, (_, i) => i % 2 ? 0 : 1 / (i + 1));
+  const I = {
+    clar: { h: [1, .04, .55, .05, .3, .04, .14, .02, .06], a: .02, d: .2, s: .8, r: .07, vib: .12, v: .2, air: .012 },
+    flute: { h: [1, .28, .1, .03], a: .035, d: .2, s: .85, r: .1, vib: .16, v: .23, air: .035 },
+    ney: { h: [1, .5, .22, .1, .04], a: .05, d: .2, s: .85, r: .12, vib: .26, v: .19, air: .06 },
+    accor: { h: [.8, .6, .5, .35, .3, .2, .16, .1, .08, .06], a: .025, d: .1, s: .9, r: .05, det: .11, v: .13 },
+    fiddle: { h: saw(16), a: .045, d: .15, s: .85, r: .09, vib: .2, cut: 3600, v: .13, det: .05 },
+    str: { h: saw(12), a: .09, d: .2, s: .85, r: .2, det: .09, cut: 2300, v: .11 },
+    choir: { h: [1, .7, .5, .16, .1, .12, .06], a: .1, d: .2, s: .9, r: .2, det: .1, vib: .14, v: .13, air: .012 },
+    calli: { h: [1, .5, .1, .35, .04, .06, .02, .12], a: .012, d: .06, s: .9, r: .04, vib: .16, v: .17, air: .02 },
+    brass: { h: saw(18), a: .03, d: .18, s: .7, r: .07, cut: 900, cenv: 3200, v: .19, det: .05 },
+    there: { h: [1, .12, .05], a: .06, d: .1, s: .95, r: .16, vib: .3, glide: .06, v: .22 },
+    chip: { h: sq(14), a: .003, d: .16, s: .25, r: .05, v: .09, cut: 4200 },
+    stab: { h: sq(12), a: .003, d: .09, s: .1, r: .03, v: .11, cut: 2600 },
+    tuba: { h: [1, .7, .35, .16, .08], a: .014, d: .16, s: .5, r: .05, v: .4 },
+    syn: { h: saw(20), a: .004, d: .18, s: .45, r: .04, cut: 320, cenv: 1100, v: .36 },
+    dist: { h: saw(24), a: .003, d: .16, s: .5, r: .03, cut: 520, cenv: 1700, v: .34, det: .08 },
+    // cordes pincées (Karplus-Strong) et percussions accordées (FM)
+    harp: { ks: .996, br: .5, v: .5 }, oud: { ks: .992, br: .85, v: .55, dbl: 1 }, upr: { ks: .993, br: .22, v: .95 }, harps: { ks: .99, br: .95, v: .22 },
+    vibe: { fm: 4, ix: .7, dc: 1.1, v: .16, trem: 5.5 }, bell: { fm: 3.5, ix: 1.3, dc: 1.2, v: .19 }, glass: { fm: 2, ix: .5, dc: .7, v: .1 }, xylo: { fm: 3, ix: 1.1, dc: .2, v: .3 },
+  };
+
+  const voice = I; // exposé pour les tests
+  function* render(world, bpm, boss, sr, stem) { // stem : 'lead' ou 'back', pour mesurer l'équilibre
+    const Z = SONGS[world] || SONGS[0], X = MIX[world] || [1, 1, 1, 1, 1], TAU = 6.283185307, STEPS = 512;
+    const N = Math.round(STEPS * 15 / bpm * sr), sp = N / STEPS, BAR = N / 32;
+    const L = new Float32Array(N), R = new Float32Array(N), S = new Float32Array(N);
+    let rs = 12345 + world * 777; const rnd = () => (rs = (rs * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const tabs = {};
+    const tab = (h, f) => { const m = Math.max(1, Math.min(h.length, Math.floor(sr * .45 / f))), key = h.join() + m; if (tabs[key]) return tabs[key]; const T = new Float32Array(1025); for (let k = 0; k < m; k++) if (h[k]) for (let i = 0; i <= 1024; i++) T[i] += h[k] * Math.sin(TAU * (k + 1) * i / 1024); let mx = 0; for (const v of T) mx = Math.max(mx, Math.abs(v)); for (let i = 0; i <= 1024; i++) T[i] /= mx; return tabs[key] = T; };
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    // le swing décale les contretemps ; e = position en croches
+    const at = e => { const b = Math.floor(e / 2), f = e / 2 - b; return (b + (f < .5 ? f * 2 * Z.sw : Z.sw + (f - .5) * 2 * (1 - Z.sw))) * sp * 4; };
+    // la grosse caisse creuse légèrement basse et accords : ça respire
+    const kick = Z.dr.K || Z.dr.D || '', duck = new Float32Array(Math.ceil(BAR) + 1).fill(1);
+    for (let s = 0; s < 16; s++) if (kick[s] === 'x') for (let i = 0; i < sp * 3; i++) { const j = Math.floor(s * sp + i); if (j < duck.length) duck[j] = Math.min(duck[j], .45 + .55 * i / (sp * 3)); }
+
+    let lastF = 0;
+    let part = 'lead';
+    function note(e, m, dur, vol, name, pan, send, dk) {
+      if (stem && stem !== part) return;
+      vol *= part === 'lead' ? (name === Z.lead ? X[0] : name === Z.lead2 ? X[1] : X[0]) : part === 'bass' ? X[3] : X[2];
+      const q = I[name], t0 = Math.round(at(e)) % N, len = Math.max(.05, (at(e + dur) - at(e)) / sr), f0 = hz(m), pl = Math.cos((pan + 1) * .7854), pr = Math.sin((pan + 1) * .7854);
+      vol *= q.v * (.94 + .12 * rnd());
+      const put = (j, x) => { let p = t0 + j; if (p >= N) p -= N; if (dk) x *= duck[Math.floor(p % BAR)]; L[p] += x * pl; R[p] += x * pr; S[p] += x * send; };
+      if (q.ks) {
+        const D = sr / f0 - .5, n = Math.floor(D), fr = D - n, B = new Float32Array(n + 1); let y = 0;
+        for (let i = 0; i <= n; i++) { y += q.br * ((rnd() * 2 - 1) - y); B[i] = y; }
+        let mx = .01; for (const v of B) mx = Math.max(mx, Math.abs(v));
+        const T = Math.floor(sr * Math.min(2.2, len + (name === 'upr' ? .12 : .9))), rel = Math.floor(sr * .12); let i = 0, pv = 0;
+        const dec = Math.pow(q.ks, 220 / f0 < 1 ? 1 : 220 / f0 * .5 + .5);
+        for (let j = 0; j < T; j++) { const i1 = i + 1 > n ? 0 : i + 1, c = B[i] * fr + B[i1] * (1 - fr), v = (c + pv) * .5 * dec; pv = c; B[i] = v; i = i1; put(j, v / mx * vol * .6 * (j < 40 ? j / 40 : 1) * (T - j < rel ? (T - j) / rel : 1)); }
+        return;
+      }
+      if (q.fm) {
+        const T = Math.floor(sr * Math.min(2, q.dc * 1.6)), w = TAU * f0 / sr, k = Math.exp(-1 / (sr * q.dc * .4)), k2 = Math.exp(-1 / (sr * q.dc * .12)); let g = 1, x = q.ix * (f0 > 1200 ? .6 : 1);
+        for (let j = 0; j < T; j++) { put(j, Math.sin(w * j + x * Math.sin(w * q.fm * j)) * g * vol * (j < 30 ? j / 30 : 1) * (T - j < 400 ? (T - j) / 400 : 1) * (q.trem ? .85 + .15 * Math.sin(TAU * q.trem * j / sr) : 1)); g *= k; x *= k2; }
+        return;
+      }
+      const W = tab(q.h, f0), A = q.a * sr, De = q.d * sr, H = len * sr, Rl = q.r * sr, T = Math.floor(H + Rl), d2 = q.det ? Math.pow(2, q.det / 12) : 0;
+      let p1 = 0, p2 = .37, y1 = 0, y2 = 0, co = 1, inc = 0, last = 0, nzv = 0;
+      const from = q.glide && lastF ? lastF : f0; if (q.glide) lastF = f0;
+      for (let j = 0; j < T; j++) {
+        if ((j & 31) === 0) {
+          const ts = j / sr; let f = f0; if (q.glide && ts < q.glide) f = from * Math.pow(f0 / from, ts / q.glide);
+          if (q.vib && ts > .12) f *= 1 + q.vib * .059 * Math.min(1, (ts - .12) * 5) * Math.sin(TAU * 5.4 * ts);
+          inc = f / sr * 1024;
+          if (q.cut) { const fc = Math.min(sr * .45, q.cut + (q.cenv ? q.cenv * Math.exp(-ts / .12) : 0)); co = 1 - Math.exp(-TAU * fc / sr); }
+        }
+        p1 += inc; if (p1 >= 1024) p1 -= 1024; let k = p1 | 0, x = W[k] + (W[k + 1] - W[k]) * (p1 - k);
+        if (d2) { p2 += inc * d2; if (p2 >= 1024) p2 -= 1024; k = p2 | 0; x = (x + W[k]) * .6; }
+        if (q.air) { nzv += .3 * ((rnd() * 2 - 1) - nzv); x += nzv * q.air * 6; }
+        if (q.cut) { y1 += co * (x - y1); y2 += co * (y1 - y2); x = y2; }
+        const env = j < A ? j / A : j < H ? (last = q.s + (1 - q.s) * Math.exp(-(j - A) / De * 2.5)) : (last || 1) * Math.max(0, 1 - (j - H) / Rl);
+        put(j, x * env * vol);
+      }
+    }
+    // ── percussions ── (fréquence qui chute + bruit filtré)
+    function perc(t, vol, f1, f2, dT, nV, nD, hp, lp, pan, send) {
+      if (stem && stem !== 'drum') return;
+      vol *= X[4];
+      const t0 = Math.round(t) % N, T = Math.floor(sr * Math.max(dT, nD) * 1.3), pl = Math.cos((pan + 1) * .7854), pr = Math.sin((pan + 1) * .7854); let ph = 0, a = 0, b = 0;
+      const ch = hp ? 1 - Math.exp(-TAU * hp / sr) : 0, cl = lp ? 1 - Math.exp(-TAU * Math.min(lp, sr * .45) / sr) : 1;
+      for (let j = 0; j < T; j++) {
+        const ts = j / sr; let x = 0;
+        if (dT) { ph += TAU * (f2 + (f1 - f2) * Math.exp(-ts / (dT * .16))) / sr; x = Math.sin(ph) * Math.exp(-ts / (dT * .32)); }
+        if (nV) { let n = rnd() * 2 - 1; if (ch) { a += ch * (n - a); n -= a; } b += cl * (n - b); x += b * nV * Math.exp(-ts / (nD * .3)); }
+        x *= vol * (j < 20 ? j / 20 : 1) * (T - j < 200 ? (T - j) / 200 : 1);
+        let p = t0 + j; if (p >= N) p -= N; L[p] += x * pl; R[p] += x * pr; S[p] += x * send;
+      }
+    }
+    const DR = {
+      K: (t, v) => perc(t, .75 * v, 170, 46, .3, .12, .02, 0, 4000, 0, .02), C: (t, v) => perc(t, .3 * v, 200, 150, .09, .9, .16, 900, 7000, .05, .2),
+      M: (t, v) => perc(t, .42 * v, 240, 170, .13, .8, .17, 700, 9000, -.05, .15), H: (t, v) => perc(t, .16 * v, 0, 0, 0, 1, .05, 7000, 0, .35, .02),
+      Q: (t, v) => perc(t, .085 * v, 0, 0, 0, 1, .04, 8000, 0, -.4, .02), S: (t, v) => perc(t, .11 * v, 0, 0, 0, 1, .09, 4500, 9500, -.35, .05),
+      R: (t, v) => { perc(t, .1 * v, 0, 0, 0, 1, .22, 6000, 0, .4, .08); perc(t, .035 * v, 3400, 3380, .3, 0, 0, 0, 0, .4, .05); },
+      D: (t, v) => perc(t, .7 * v, 130, 72, .34, .1, .03, 0, 1500, 0, .12), T: (t, v) => perc(t, .3 * v, 520, 380, .09, .8, .07, 1500, 8000, .3, .15),
+      G: (t, v) => perc(t, .8 * v, 120, 58, .5, .35, .08, 0, 900, -.15, .25), L: (t, v) => perc(t, .42 * v, 210, 120, .3, .3, .06, 0, 2200, .3, .2),
+      J: (t, v) => { for (const f of [5200, 6700, 8100]) perc(t, .03 * v, f, f, .14, 0, 0, 0, 0, -.3, .12); }, W: (t, v) => perc(t, .13 * v, 980, 940, .06, .2, .02, 2000, 0, -.4, .1),
+      N: (t, v) => { for (const f of [430, 1130, 1870, 2690]) perc(t, .06 * v, f, f, .5, .3, .02, 3000, 0, .45, .3); }, Y: (t, v) => perc(t, .1 * v, 0, 0, 0, 1, .5, 4000, 0, .3, .2), O: (t, v) => perc(t, .1 * v, 1500, 700, .12, 0, 0, 0, 0, -.5, .2),
+    };
+
+    const secs = [['A', 0], ['A', 1], ['B', 2], ['A', 3]], parsed = { A: [Z.A[0].split(' ').map(chord), melody(Z.A[1])], B: [Z.B[0].split(' ').map(chord), melody(Z.B[1])] };
+    for (const [k, si] of secs) {
+      const [ch, mel] = parsed[k], e0 = si * 64; part = 'lead';
+      // mélodie, puis contre-chant à la tierce/sixte sous la mélodie
+      for (const [t, m, d] of mel) {
+        const du = d >= 4 ? d - .3 : d - .12, C = ch[Math.floor(t / 8)];
+        const main = si === 2 ? Z.lead2 : Z.lead, hi = si === 2 && /str|choir|brass/.test(Z.lead2) ? 0 : 0;
+        note(e0 + t, m + hi, du, si === 0 ? .95 : 1.05, main, -.08, Z.rev);
+        if (d >= 2) note(e0 + t + 1.5, m, .8, .2, main, .55, Z.rev); // écho
+        if (si === 3) note(e0 + t, m, du, .6, Z.lead2, .22, Z.rev);
+        if ((si === 1 || si === 3 || boss) && d >= 2) { let q = m - 3; while (C.t.every(x => (q - C.r - x + 120) % 12)) q--; note(e0 + t, q, du, .5, si === 2 ? Z.lead : Z.lead2, .3, Z.rev); }
+        if (boss) note(e0 + t, m - 12, du, .55, 'brass', -.25, Z.rev);
+      }
+      yield; part = 'back';
+      for (let b = 0; b < 8; b++) {
+        const C = ch[b], nx = ch[(b + 1) % 8], e = e0 + b * 8, lo = 36 + C.r - (C.r > 7 ? 12 : 0), mid = 55 + ((C.r - 7 + 24) % 12), tn = i => mid + C.t[i % C.t.length] + 12 * Math.floor(i / C.t.length);
+        const ba = (t, m, d, v = 1) => { part = 'bass'; note(e + t, m, d, v, Z.bassI, 0, .02, 1); part = 'back'; }, bt = boss ? 'gallop' : Z.bass;
+        // basse
+        if (bt === 'walk') { const nl = 36 + nx.r - (nx.r > 7 ? 12 : 0); [lo + 0, lo + C.t[1], lo + 7, nl + (nl > lo + 5 ? -1 : 1)].forEach((m, i) => ba(i * 2, m, 1.8)); if (b % 2) ba(7, lo + 7, .5, .6); }
+        else if (bt === 'root5') { ba(0, lo, 2.6); ba(3, lo + 7, .8, .8); ba(4, lo + 12, 1.6, .8); ba(6, lo + 7, 1.6, .85); }
+        else if (bt === 'oom') { ba(0, lo + (lo < 34 ? 12 : 0), 1.2); ba(4, lo + (lo < 34 ? 7 : -5), 1.2, .9); if (b % 4 === 3) { ba(6, lo + 7, .8, .7); ba(7, lo + 9, .8, .7); } }
+        else if (bt === 'maq') { ba(0, lo, 1.6); ba(3, lo, .8, .8); ba(4, lo + 12, .8, .7); ba(6, lo + 7, 1, .8); ba(7, lo, .7, .6); }
+        else if (bt === 'oct') for (let i = 0; i < 8; i++) ba(i, lo + (i % 2 ? 12 : 0), .8, i % 2 ? .6 : .9);
+        else if (bt === 'eight') for (let i = 0; i < 8; i++) ba(i, lo + (i === 7 ? 12 : i === 3 ? 7 : 0), .85, i % 2 ? .75 : .95);
+        else for (let i = 0; i < 4; i++) { ba(i * 2, lo, .8); ba(i * 2 + 1, lo, .4, .65); ba(i * 2 + 1.5, lo + (i === 3 ? 7 : 0), .4, .75); }
+        // accompagnement
+        const cp = (t, m, d, v, pan) => note(e + t, m, d, v, Z.compI, pan, Z.rev * .8, 1), cv = si === 0 ? .55 : .7;
+        if (Z.comp === 'jazz') { for (const t of b % 2 ? [1, 4] : [3, 6]) for (let i = 1; i < C.t.length + 1; i++) cp(t, tn(i), .8, cv, .35); }
+        else if (Z.comp === 'arp') { const P = [0, 2, 1, 3, 2, 4, 3, 2]; for (let i = 0; i < 8; i++) cp(i, tn(P[i]) + (Z.compI === 'glass' ? 12 : 0), .9, cv, i % 2 ? .45 : -.35); }
+        else if (Z.comp === 'arp16') { const P = [0, 1, 2, 3, 4, 3, 2, 1]; for (let i = 0; i < 16; i++) cp(i / 2, tn(P[i % 8]) + (si > 1 ? 12 : 0), .4, cv * (i % 4 ? .8 : 1.1), i % 2 ? .5 : -.5); }
+        else if (Z.comp === 'oom') { for (const t of [2, 6]) for (let i = 0; i < 3; i++) cp(t, tn(i), .55, cv * .75, .35); if (si) for (const t of [3, 7]) for (let i = 1; i < 3; i++) cp(t, tn(i), .4, cv * .4, .35); }
+        else if (Z.comp === 'stab') { for (const t of b % 2 ? [0, 3, 6] : [0, 3]) for (let i = 0; i < 3; i++) cp(t, tn(i), .5, cv * .6, i * .3 - .3); }
+        else if (Z.comp === 'drone') { cp(0, 50, 7.8, cv * .7, -.4); cp(0, 57, 7.8, cv * .6, .4); if (si > 1) cp(0, tn(1), 7.8, cv * .5, 0); }
+        if (Z.pad && (si || boss)) for (let i = 0; i < 3; i++) note(e, tn(i), 7.8, si === 2 ? .5 : .38, Z.comp === 'stab' ? 'choir' : 'str', i * .5 - .5, Z.rev, 1);
+        // batterie : pleine dès le début (on recommence souvent), relance toutes les 4 mesures
+        const fill = b % 4 === 3;
+        for (const q in Z.dr) for (let s = 0; s < 16; s++) if (Z.dr[q][s] === 'x' && !(fill && s >= 12 && /[CMT]/.test(q))) DR[q](at(e + s / 2), (s % 4 ? .85 : 1) * (si === 0 && /[HQRS]/.test(q) ? .8 : 1));
+        if (fill) for (let s = 12; s < 16; s++) DR[Z.dr.G ? 'G' : Z.dr.T ? 'T' : Z.dr.C ? 'C' : 'M'](at(e + s / 2), .5 + (s - 12) * .16);
+        if (b === 0 && si) DR.Y(at(e), 1.5);
+        if (boss) for (let s = 0; s < 16; s++) { if (s % 4 === 0) DR.K(at(e + s / 2), .7); if (s % 4 === 2) DR.G(at(e + s / 2), .42); DR.Q(at(e + s / 2), 1); }
+        // couleurs d'ambiance
+        if (Z.fx === 'bird' && b % 4 === 1) for (let i = 0; i < 3; i++) perc(at(e + 4 + i * .5), .035, 2600 + i * 300, 3500, .09, 0, 0, 0, 0, .7 - i * .1, .5);
+        if (Z.fx === 'bell' && b === 0) for (const o of [0, 1]) for (const f of [1180, 1770, 2960]) perc(at(e + o), .035, f, f, 1.1, 0, 0, 0, 0, -.6, .4);
+        if (Z.fx === 'thunder' && b === 0) perc(at(e), .5, 70, 38, 1.4, 1.6, 2.4, 0, 260, 0, .4);
+        yield;
+      }
+    }
+    // ── réverbération (la queue reboucle sur le début, donc aucune coupure) ──
+    const pre = Math.floor(sr * 2);
+    for (const [out, sh] of [[L, 0], [R, 23]]) {
+      const cb = [1116, 1277, 1422, 1617].map(n => ({ b: new Float32Array(Math.floor((n + sh) * sr / 44100)), i: 0, f: 0 })), al = [556, 225].map(n => ({ b: new Float32Array(Math.floor((n + sh) * sr / 44100)), i: 0 }));
+      for (let j = -pre; j < N; j++) {
+        const x = S[j < 0 ? j + N : j]; let y = 0;
+        for (const c of cb) { const v = c.b[c.i]; c.f = v * .72 + c.f * .28; c.b[c.i] = x + c.f * .8; if (++c.i >= c.b.length) c.i = 0; y += v; }
+        for (const c of al) { const v = c.b[c.i], w = y + v * .5; c.b[c.i] = w; y = v - w * .5; if (++c.i >= c.b.length) c.i = 0; }
+        if (j >= 0) out[j] += y * .3;
+      }
+      yield;
+    }
+    // ── volume égal d'un univers à l'autre, crêtes adoucies ──
+    let e2 = 0; for (let j = 0; j < N; j += 3) e2 += L[j] * L[j] + R[j] * R[j];
+    const gain = stem ? 1 : .17 / Math.sqrt(e2 / (N / 3) / 2);
+    for (const o of [L, R]) for (let j = 0; j < N; j++) o[j] = Math.tanh(o[j] * gain * 1.15) * .92;
+    return [L, R];
+  }
+  return { SONGS, render, melody, chord, voice };
+}
+if (false) module.exports = { MUSIC };
+
+// ════════════════════════════════════════════════════════════════
+//  AUDIO : lecture des musiques (voir music.js) + effets sonores
+//  Chaque musique est calculée une fois puis jouée comme un seul son en boucle : aucun travail audio pendant le jeu.
 // ════════════════════════════════════════════════════════════════
 const Snd = (() => {
-  let ac = null, master, mus, sfx, noise, timer = 0;
+  let ac = null, master, mus, sfx, noise;
   let A = null, NZ = null;       // contexte et bruit utilisés par les instruments (temps réel ou hors ligne)
-  let seq = null;                // séquenceur temps réel (secours si le rendu hors ligne est indisponible)
-  let src = null, tok = 0, noOffline = false;
-  const cache = new Map();       // clé -> { pr, buf }
-  const BARS = 16, MUS_VOL = .55;
+  let src = null, sg = null, lp = null, tok = 0;
+  const cache = new Map();       // univers|tempo|boss -> { pr, pcm, buf }
+  const MUS_VOL = .6;
   const S = { music: true, sfx: true, vol: .8 };
   let muted = false;
 
@@ -702,14 +944,13 @@ const Snd = (() => {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
       ac = new AC();
       master = ac.createGain(); master.gain.value = muted ? 0 : S.vol; master.connect(ac.destination);
-      mus = ac.createGain(); mus.gain.value = MUS_VOL; mus.connect(master);
+      mus = ac.createGain(); mus.gain.value = MUS_VOL; lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 16000; lp.Q.value = .7; mus.connect(lp); lp.connect(master);
       sfx = ac.createGain(); sfx.gain.value = .9; sfx.connect(master);
       noise = mkNoise(ac); A = ac; NZ = noise;
     }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running') ac.resume();
     return ac;
   }
-  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
   // ── instruments ──
   function osc(dest, type, f1, f2, t, dur, vol, att = .004) {
@@ -728,105 +969,52 @@ const Snd = (() => {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     n.connect(g); g.connect(dest); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
   }
-  function bass(dest, t, m, dur, vol) {
-    const o = A.createOscillator(), f = A.createBiquadFilter(), g = A.createGain();
-    o.type = 'sawtooth'; o.frequency.value = hz(m);
-    f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(160, t + dur); f.Q.value = 6;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(f); f.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .02);
+  // ── boucle musicale : calculée une fois par univers dans un Worker (ou par petits lots si indisponible) ──
+  const SR = 32000;
+  let wk = null, wkBad = false, jobs = 0; const waiting = new Map();
+  function worker() {
+    if (wk || wkBad) return wk;
+    try {
+      const code = 'const M=(' + MUSIC.toString() + ')();onmessage=e=>{const [id,w,b,x,sr]=e.data;try{const g=M.render(w,b,x,sr);let r;while(!(r=g.next()).done);postMessage([id,r.value[0],r.value[1]],[r.value[0].buffer,r.value[1].buffer])}catch(q){postMessage([id])}}';
+      wk = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+      wk.onmessage = e => { const f = waiting.get(e.data[0]); waiting.delete(e.data[0]); if (f) e.data[1] ? f.ok([e.data[1], e.data[2]]) : f.slow(); };
+      wk.onerror = () => { wkBad = true; wk = null; for (const f of waiting.values()) f.slow(); waiting.clear(); };
+    } catch (e) { wkBad = true; wk = null; }
+    return wk;
   }
-
-  // ── motif musical déterministe par niveau ──
-  function makePattern(seed, world, boss) {
-    const r = rngOf(seed);
-    const W = WORLDS[world] || WORLDS[0];
-    const scale = W.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
-    const progs = W.minor ? [[0, 5, 3, 4], [0, 3, 5, 4], [0, 6, 5, 4], [0, 4, 5, 3]] : [[0, 4, 5, 3], [0, 5, 3, 4], [0, 3, 4, 4]];
-    const prog = progs[Math.floor(r() * progs.length)];
-    const bassRh = []; for (let i = 0; i < 16; i++) bassRh.push(i % 4 === 0 || (i % 2 === 0 && r() < .55) || (i % 4 === 3 && r() < .3));
-    const arpShape = [0, 2, 4, 2, 4, 6, 4, 2].map(v => v + (r() < .3 ? 7 : 0));
-    const kickX = []; for (let i = 0; i < 16; i++) kickX.push(i % 4 === 0 || (boss && i % 4 === 2) || (i === 14 && r() < .5));
-    const lead = r() < .5 ? 'square' : 'triangle';
-    // mélodie sur 2 mesures : notes longues sur les temps, quelques croches entre
-    const mel = []; let cur = 4;
-    for (let i = 0; i < 32; i++) {
-      if (i % 4 === 0 || (i % 2 === 0 && r() < .45)) { cur = clamp(cur + Math.floor(r() * 5) - 2, 0, 9); mel.push(cur); } else mel.push(null);
-    }
-    return { root: W.root, scale, prog, bassRh, arpShape, kickX, lead, boss, mel };
-  }
-  function noteOf(p, deg, oct) { const n = p.scale.length; const o = Math.floor(deg / n); return p.root + oct * 12 + o * 12 + p.scale[((deg % n) + n) % n]; }
-
-  function playStep(p, bpm, i, t, dest) {
-    const s = i % 16, bar = Math.floor(i / 16), sd = 60 / bpm / 4;
-    const deg = p.prog[bar % p.prog.length];
-    if (p.kickX[s]) osc(dest, 'sine', 150, 42, t, .32, .9);
-    if (s === 4 || s === 12) nz(dest, t, .16, .35, 1200, 6000);
-    if (s % 2 === 1) nz(dest, t, .05, .13, 7000);
-    if (p.boss && s % 2 === 0) nz(dest, t, .03, .06, 9000);
-    if (p.bassRh[s]) bass(dest, t, noteOf(p, deg, -2), sd * 1.7, .32);
-    // l'arpège joue dès la première mesure : on meurt souvent, l'intro doit déjà sonner plein
-    osc(dest, p.lead, hz(noteOf(p, deg + p.arpShape[s % 8], 0)), 0, t, sd * .9, bar >= 1 ? .05 : .04, .002);
-    if (s % 8 === 0) osc(dest, 'triangle', hz(noteOf(p, deg + 4, 1)), 0, t, sd * 6, .03, .02);
-    // la mélodie entre après 2 mesures et monte d'une octave toutes les 8
-    if (bar >= 2) { const m = p.mel[i % 32]; if (m !== null) osc(dest, 'sawtooth', hz(noteOf(p, deg + m, bar % 16 >= 8 ? 2 : 1)), 0, t, sd * 1.8, .028, .01); }
-    // roulement de caisse claire à la fin de chaque phrase de 4 mesures
-    if (bar % 4 === 3 && s >= 12) nz(dest, t, .08, .16 + (s - 12) * .05, 1500, 7000);
-  }
-
-  // ── rendu hors ligne de la boucle (par petits lots pour ne pas bloquer l'affichage) ──
-  function render(seed, bpm, world, boss) {
-    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!OAC || noOffline) return null;
-    return new Promise((res, rej) => {
-      let off, nb;
-      const sr = ac.sampleRate, sd = 60 / bpm / 4, n = BARS * 16;
-      try { off = new OAC(1, Math.ceil(n * sd * sr), sr); nb = mkNoise(off); } catch (e) { return rej(e); }
-      const pat = makePattern(seed, world, boss);
-      let i = 0;
-      const chunk = () => {
-        try {
-          A = off; NZ = nb;
-          const end = Math.min(n, i + 24);
-          for (; i < end; i++) playStep(pat, bpm, i, i * sd, off.destination);
-        } catch (e) { A = ac; NZ = noise; return rej(e); }
-        A = ac; NZ = noise;
-        if (i < n) return setTimeout(chunk, 0);
-        try {
-          off.oncomplete = e => res(e.renderedBuffer);
-          const pr = off.startRendering(); if (pr && pr.then) pr.then(res, rej);
-        } catch (e) { rej(e); }
-      };
-      chunk();
+  function render(world, bpm, boss) {
+    return new Promise((ok, ko) => {
+      const slow = () => { let g; try { g = MUSIC().render(world, bpm, boss, SR); } catch (e) { return ko(e); } const go = () => { try { const r = g.next(); r.done ? ok(r.value) : setTimeout(go, 8); } catch (e) { ko(e); } }; go(); };
+      if (!worker()) return slow();
+      const id = ++jobs; waiting.set(id, { ok, slow }); wk.postMessage([id, world, bpm, !!boss, SR]);
     });
   }
-  function entry(seed, bpm, world, boss) {
-    const key = [seed, bpm, world, boss ? 1 : 0].join('|');
+  function entry(world, bpm, boss) {
+    const key = world + '|' + bpm + '|' + (boss ? 1 : 0);
     let e = cache.get(key);
-    if (e) return e;
-    const pr = render(seed, bpm, world, boss);
-    if (!pr) return null;
-    e = { pr, buf: null, key };
-    cache.set(key, e);
-    pr.then(buf => { e.buf = buf; for (const k of cache.keys()) { if (cache.size <= 3) break; if (k !== key) cache.delete(k); } },
-      () => { cache.delete(key); noOffline = true; });
+    if (e) { cache.delete(key); cache.set(key, e); return e; } // la plus récente en dernier
+    e = { key, pcm: null, buf: null }; cache.set(key, e);
+    for (const k of cache.keys()) { if (cache.size <= 3) break; if (k !== key && k !== cur.key) cache.delete(k); }
+    e.pr = render(world, bpm, boss).then(d => { e.pcm = d; return e; });
+    e.pr.catch(() => cache.delete(key));
     return e;
   }
-
-  // ── séquenceur temps réel (secours) ──
-  function tick() {
-    if (!seq || !ac) return;
-    const sd = 60 / seq.bpm / 4;
-    while (seq.nextT < ac.currentTime + .14) {
-      if (seq.nextT >= ac.currentTime - .02) playStep(seq.pat, seq.bpm, seq.step, seq.nextT, mus);
-      seq.step++; seq.nextT += sd;
-    }
+  function bufferOf(e) {
+    if (!e.buf) { const [L, R] = e.pcm; e.buf = ac.createBuffer(2, L.length, SR); e.buf.getChannelData(0).set(L); e.buf.getChannelData(1).set(R); e.pcm = null; }
+    return e.buf;
   }
-  function live(seed, bpm, world, boss, offsetSec) {
-    const sd = 60 / bpm / 4, startT = ac.currentTime + .03 - offsetSec;
-    const step = Math.max(0, Math.ceil(offsetSec / sd - 1e-6));
-    seq = { bpm, startT, step, nextT: startT + step * sd, pat: makePattern(seed, world, boss) };
-    mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setValueAtTime(MUS_VOL, ac.currentTime);
-    tick(); timer = setInterval(tick, 25);
+  // morceau en cours et position dans la boucle : la musique continue d'un essai à l'autre
+  const cur = { key: '', pos: 0, at: 0, dur: 0 };
+  function songPos() { return src && cur.dur ? (cur.pos + ac.currentTime - cur.at) % cur.dur : cur.pos; }
+  function tone(freq, vol, sec) {
+    const t = ac.currentTime;
+    lp.frequency.cancelScheduledValues(t); lp.frequency.setValueAtTime(Math.max(60, lp.frequency.value), t); lp.frequency.exponentialRampToValueAtTime(freq, t + sec);
+    mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(mus.gain.value, t); mus.gain.linearRampToValueAtTime(vol, t + sec);
+  }
+  function drop(sec) {
+    if (!src) return;
+    const s = src, g = sg; cur.pos = songPos(); src = sg = null;
+    try { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0, t + sec); s.stop(t + sec + .02); } catch (e) { }
   }
 
   return {
@@ -835,36 +1023,33 @@ const Snd = (() => {
     setVol(v) { S.vol = v; if (master && !muted) master.gain.value = v; },
     // coupe tout le son (pendant une pub du portail)
     mute(m) { muted = !!m; if (master) master.gain.value = muted ? 0 : S.vol; },
-    // Prépare la boucle d'un niveau à l'avance (pendant l'écran de fin du précédent)
-    prepare(seed, bpm, world, boss) { if (S.music && ac) entry(seed, bpm, world, boss); },
-    start(seed, bpm, world, boss, offsetSec = 0) {
-      this.stop(true);
+    // calcule à l'avance la musique d'un univers
+    prepare(world, bpm, boss) { if (S.music) entry(world, bpm, boss).pr.catch(() => { }); },
+    // t = temps de jeu du niveau (s) : les temps forts tombent toujours sur ceux du niveau.
+    // Après une mort ou d'un niveau au suivant, le morceau reprend à la mesure suivante au lieu de repartir du début.
+    start(world, bpm, boss, t = 0) {
+      const my = ++tok;
       if (!S.music || !ctx()) return;
-      const my = ++tok, asked = ac.currentTime;
-      const play = buf => {
+      const asked = ac.currentTime, e = entry(world, bpm, boss);
+      const play = () => {
         if (my !== tok || !S.music) return;
-        const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(mus);
-        mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setValueAtTime(MUS_VOL, ac.currentTime);
-        s.start(0, (offsetSec + ac.currentTime - asked) % buf.duration); src = s;
+        const buf = bufferOf(e), bar = 240 / bpm, now = ac.currentTime + .01, late = now - asked, same = cur.key === e.key;
+        const from = same ? Math.ceil(songPos() / bar - .05) * bar : 0;
+        drop(same ? .03 : .4);
+        const pos = (((from + (t + late) % bar) % buf.duration) + buf.duration) % buf.duration;
+        const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = buf; n.loop = true; n.connect(g); g.connect(mus);
+        g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + (same ? .02 : .25));
+        n.start(now, pos); src = n; sg = g;
+        cur.key = e.key; cur.pos = pos; cur.at = now; cur.dur = buf.duration;
+        tone(16000, MUS_VOL, .05);
       };
-      const e = entry(seed, bpm, world, boss);
-      if (!e) return live(seed, bpm, world, boss, offsetSec);
-      if (e.buf) return play(e.buf);
-      e.pr.then(play, () => { if (my === tok) live(seed, bpm, world, boss, offsetSec + ac.currentTime - asked); });
+      if (e.buf || e.pcm) play(); else e.pr.then(play, () => { });
     },
-    stop(now) {
-      tok++;
-      clearInterval(timer); timer = 0;
-      if (!ac) { seq = null; return; }
-      if (src) {
-        const s = src; src = null;
-        try { if (now) s.stop(); else { mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setValueAtTime(mus.gain.value, ac.currentTime); mus.gain.linearRampToValueAtTime(0, ac.currentTime + .05); s.stop(ac.currentTime + .07); } } catch (e) { }
-      }
-      if (seq) { mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setValueAtTime(mus.gain.value, ac.currentTime); mus.gain.linearRampToValueAtTime(0, ac.currentTime + .05); }
-      seq = null;
-    },
-    playing() { return !!seq || !!src; },
-    mode() { return src ? 'boucle' : seq ? 'direct' : ''; },
+    // la musique s'étouffe sans s'arrêter (mort, fin de niveau)
+    muffle(deep) { tok++; if (ac && src) tone(deep ? 420 : 900, MUS_VOL * (deep ? .7 : .45), .09); },
+    stop(now) { tok++; if (ac) drop(now ? .01 : .06); },
+    playing() { return !!src; },
+    info() { return { key: cur.key, pos: +(ac ? songPos() : 0).toFixed(2), dur: cur.dur, on: !!src, prêts: [...cache.values()].filter(e => e.buf || e.pcm).length }; },
     // ── effets ──
     sfx(name) {
       if (!S.sfx || !ctx()) return;
@@ -1173,7 +1358,7 @@ function drawSkin(c, sk, r, t, spin) {
   (PAT[sk.p] || PAT.grad)(c, r, sk, t, spin);
   c.restore();
 }
-function trailColor(sk, i, t) { if (sk.id === 'base') return '#ffc79a';
+function trailColor(sk, i, t) { if (sk.id === 'base') return '#ffc79a'; if (sk.id === 'tux') return '#fff3e2';
   switch (sk.tr) {
     case 'rainbow': return `hsl(${(i * 25 + t * 200) % 360},100%,60%)`;
     case 'fire': return i % 2 ? '#ffcc33' : '#ff4400';
@@ -1360,22 +1545,25 @@ const COS_OF = {
 };
 let ECO = false; // mode économie : moins de pixels, pas de flou lumineux, moins de particules
 const kindOf = sk => sk && COS_OF[sk.p] ? 'cos' : 'coat';
-// pelage de départ : chat noir et blanc (smoking)
-const BASE_COAT = { id: 'base', n: 'MEOW', p: 'grad', c: ['#f4f1ec', '#24212d', '#0c0b10'], tc: '#24212d', eye: '#ffd84a' };
+// pelage de départ : le chat roux du logo. Le noir et blanc reste offert à tous dans la collection.
+const BASE_COAT = { id: 'base', n: 'MEOW', p: 'grad', c: ['#fff3e2', '#ffb878', '#e8785a'], tc: '#ffb878', eye: '#a5e0c4' };
+const TUX_COAT = { id: 'tux', n: 'SMOKING', p: 'grad', c: ['#f4f1ec', '#24212d', '#0c0b10'], tc: '#24212d', eye: '#ffd84a' };
 const NO_COS = { id: 'none', n: '', p: 'none', c: ['#fff', '#fff', '#fff'] };
 
 function catCols(sk) {
-  if (sk.id === 'base') return { main: sk.c[1], light: sk.c[0], dark: sk.c[2], eye: sk.eye };
+  if (sk.eye) return { main: sk.c[1], light: sk.c[0], dark: sk.c[2], eye: sk.eye };
   return { main: sk.c[1], light: sk.c[0], dark: sk.c[2], eye: typeof sk.x === 'string' && /^#/.test(sk.x) ? sk.x : '#ffd84a' };
 }
 function isDark(hex) { if (!/^#[0-9a-f]{6}$/i.test(hex)) return false; const n = parseInt(hex.slice(1), 16); return (n >> 16 & 255) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 < 70; }
-function rim(c, r, main) { if (isDark(main)) { c.strokeStyle = 'rgba(255,243,226,.6)'; c.lineWidth = r * .08; c.stroke(); } }
+// contour : clair sur un pelage sombre, indigo sur un pelage clair. Le chat ressort sur tous les décors.
+function outl(main) { return isDark(main) ? 'rgb(176,168,172)' : '#3a2f5c'; }
+function rim(c, r, main) { c.strokeStyle = outl(main); c.lineWidth = r * .08; c.stroke(); }
 function catMain(sk, t) { return COAT_OF[sk.p] === 'rainbow' ? `hsl(${(t * 90) % 360},85%,58%)` : catCols(sk).main; }
 
 // motif du pelage, dessiné par-dessus la couleur de base (le tracé courant sert de masque)
 function furPattern(c, sk, r, t) {
   const k = catCols(sk), st = COAT_OF[sk.p] || 'solid';
-  if (sk.id === 'base') return;
+  if (sk.eye) return;
   c.save(); c.clip();
   switch (st) {
     case 'tabby':
@@ -1420,14 +1608,15 @@ function catHead(c, sk, hr, t, closed) {
   const k = catCols(sk), main = catMain(sk, t);
   // oreilles
   for (const [ex, tilt] of [[-.5, -.25], [.42, .2]]) {
-    c.fillStyle = main; c.beginPath(); c.moveTo((ex - .32) * hr, -.55 * hr); c.lineTo((ex + tilt * .4) * hr, -1.35 * hr); c.lineTo((ex + .36) * hr, -.62 * hr); c.closePath(); c.fill();
+    c.fillStyle = main; c.lineJoin = 'round'; c.beginPath(); c.moveTo((ex - .32) * hr, -.55 * hr); c.lineTo((ex + tilt * .4) * hr, -1.35 * hr); c.lineTo((ex + .36) * hr, -.62 * hr); c.closePath(); c.fill(); rim(c, hr * 1.3, main);
     c.fillStyle = '#ff9aa8'; c.beginPath(); c.moveTo((ex - .16) * hr, -.62 * hr); c.lineTo((ex + tilt * .35) * hr, -1.12 * hr); c.lineTo((ex + .2) * hr, -.66 * hr); c.closePath(); c.fill();
   }
   c.fillStyle = main; c.beginPath(); c.arc(0, 0, hr, 0, TAU);
   c.fill(); rim(c, hr, main); c.beginPath(); c.arc(0, 0, hr, 0, TAU); furPattern(c, sk, hr * 1.4, t);
   // museau clair
   c.fillStyle = k.light; c.beginPath(); c.ellipse(.32 * hr, .38 * hr, .52 * hr, .4 * hr, 0, 0, TAU); c.fill();
-  if (sk.id === 'base') { c.beginPath(); c.moveTo(.1 * hr, .1 * hr); c.lineTo(.32 * hr, -.75 * hr); c.lineTo(.52 * hr, .1 * hr); c.fill(); }
+  if (sk.id === 'base') { c.strokeStyle = k.dark; c.lineWidth = hr * .13; c.lineCap = 'round'; for (const [x, y, l] of [[-.02, -.88, .24], [.24, -.9, .34], [.5, -.8, .24]]) { c.beginPath(); c.moveTo(x * hr, y * hr); c.lineTo((x + .02) * hr, (y + l) * hr); c.stroke(); } }
+  if (sk.id === 'tux') { c.fillStyle = k.light; c.beginPath(); c.moveTo(.1 * hr, .1 * hr); c.lineTo(.32 * hr, -.75 * hr); c.lineTo(.52 * hr, .1 * hr); c.fill(); }
   // yeux
   if (closed) {
     c.strokeStyle = isDark(main) ? '#f4f1ec' : '#111'; c.lineWidth = hr * .12; c.lineCap = 'round';
@@ -1554,22 +1743,24 @@ function drawCat(c, coat, cos, r, t, spin, curl, ph) {
     c.rotate(spin);
     c.fillStyle = main; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); rim(c, r, main);
     c.beginPath(); c.arc(0, 0, r, 0, TAU); furPattern(c, coat, r, t);
+    if (coat.id === 'base') { c.strokeStyle = k.dark; c.lineWidth = r * .13; for (const a of [-2.75, -3.1, -3.45, -.3, .05]) { c.beginPath(); c.moveTo(Math.cos(a) * r * .9, Math.sin(a) * r * .9); c.lineTo(Math.cos(a) * r * .68, Math.sin(a) * r * .68); c.stroke(); } }
     // grosse tête ronde au centre, queue enroulée devant, bout clair (même pose que le logo)
     c.save(); c.translate(0, -r * .22); catHead(c, coat, r * .7, t, true); catCostume(c, cos, r * .7, t); c.restore();
     const tc = coat.tc || main;
-    c.strokeStyle = isDark(tc) ? 'rgba(255,243,226,.6)' : k.dark; c.lineWidth = r * .4; c.beginPath(); c.arc(0, 0, r * .82, .35, 2.55); c.stroke();
+    c.strokeStyle = outl(tc); c.lineWidth = r * .4; c.beginPath(); c.arc(0, 0, r * .82, .35, 2.55); c.stroke();
     c.strokeStyle = tc; c.lineWidth = r * .27; c.beginPath(); c.arc(0, 0, r * .82, .35, 2.55); c.stroke();
     c.strokeStyle = k.light; c.beginPath(); c.arc(0, 0, r * .82, 2.3, 2.55); c.stroke();
   } else {
     // ── en course : galop à 4 pattes ──
     const bob = Math.abs(Math.sin(ph)) * r * .1, sw = Math.sin(ph), sw2 = Math.sin(ph + 1.2);
-    const leg = (x, a, col) => { c.strokeStyle = col; c.lineWidth = r * .26; c.beginPath(); c.moveTo(x, r * .35 - bob); c.lineTo(x + Math.sin(a) * r * .5, r * .92 - bob * .3); c.stroke(); c.fillStyle = k.light; c.beginPath(); c.arc(x + Math.sin(a) * r * .5, r * .92 - bob * .3, r * .14, 0, TAU); c.fill(); };
+    const ol = outl(main);
+    const leg = (x, a, col) => { for (const [k1, w] of [[ol, .4], [col, .26]]) { c.strokeStyle = k1; c.lineWidth = r * w; c.beginPath(); c.moveTo(x, r * .35 - bob); c.lineTo(x + Math.sin(a) * r * .5, r * .9 - bob * .3); c.stroke(); } c.fillStyle = k.light; c.beginPath(); c.arc(x + Math.sin(a) * r * .5, r * .9 - bob * .3, r * .13, 0, TAU); c.fill(); };
     leg(r * .5, -sw * .9, k.dark); leg(-r * .75, sw2 * .9, k.dark);
     // queue
-    c.strokeStyle = coat.tc || main; c.lineWidth = r * .24;
-    c.beginPath(); c.moveTo(-r * 1.0, -r * .05 - bob); c.quadraticCurveTo(-r * 1.75, -r * .2, -r * (1.55 + .15 * Math.sin(ph * .5)), -r * 1.05 - bob); c.stroke();
+    for (const [k1, w] of [[ol, .38], [coat.tc || main, .24]]) { c.strokeStyle = k1; c.lineWidth = r * w; c.beginPath(); c.moveTo(-r * 1.0, -r * .05 - bob); c.quadraticCurveTo(-r * 1.75, -r * .2, -r * (1.55 + .15 * Math.sin(ph * .5)), -r * 1.05 - bob); c.stroke(); }
     // corps
     c.fillStyle = main; c.beginPath(); c.ellipse(-r * .2, r * .1 - bob, r * .98, r * .52, 0, 0, TAU); c.fill(); rim(c, r, main); c.beginPath(); c.ellipse(-r * .2, r * .1 - bob, r * .98, r * .52, 0, 0, TAU); furPattern(c, coat, r, t);
+    if (coat.id === 'base') { c.strokeStyle = k.dark; c.lineWidth = r * .14; for (const x of [-.75, -.42, -.09]) { c.beginPath(); c.moveTo(x * r, -r * .34 - bob); c.lineTo((x - .06) * r, r * .0 - bob); c.stroke(); } }
     c.fillStyle = k.light; c.beginPath(); c.ellipse(r * .45, r * .25 - bob, r * .35, r * .3, 0, 0, TAU); c.fill();
     leg(r * .3, sw * .9, main); leg(-r * .95, -sw2 * .9, main);
     c.save(); c.translate(r * .72, -r * .42 - bob); c.rotate(-.05 + sw * .04); catHead(c, coat, r * .56, t, false); catCostume(c, cos, r * .56, t); c.restore();
@@ -2001,7 +2192,7 @@ const ACH_EN = {
 };
 const achName = a => LANG === 'fr' || !ACH_EN[a.id] ? a.n : ACH_EN[a.id][0];
 const achDesc = a => LANG === 'fr' || !ACH_EN[a.id] ? a.d : ACH_EN[a.id][1];
-const skinName = sk => sk.id === 'base' ? 'MEOW' : sk.id === 'none' ? (LANG === 'fr' ? 'AUCUN' : 'NONE') : (LANG === 'fr' || !ACH_EN[sk.id] ? sk.n : ACH_EN[sk.id][0]);
+const skinName = sk => sk.id === 'base' ? 'MEOW' : sk.id === 'tux' ? (LANG === 'fr' ? 'SMOKING' : 'TUXEDO') : sk.id === 'none' ? (LANG === 'fr' ? 'AUCUN' : 'NONE') : (LANG === 'fr' || !ACH_EN[sk.id] ? sk.n : ACH_EN[sk.id][0]);
 
 // Textes fixes de la page : <… data-t="clé"> et <input data-tp="clé"> pour le texte indicatif
 function applyLang() {
@@ -2104,6 +2295,7 @@ const Inp = { down: false, queued: false };
 function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
 function curSkin() { // pelage
   const t = Game.trialSkin && skinById(Game.trialSkin); if (t && kindOf(t) === 'coat') return t;
+  if (Save.d.skin === 'tux') return TUX_COAT;
   const s = skinById(Save.d.skin); return s.id !== 'base' && kindOf(s) === 'coat' ? s : BASE_COAT;
 }
 function curCos() { // costume
@@ -2587,8 +2779,8 @@ function tick() {
   if (!isFinite(L.len)) {
     const m100 = Math.floor(P.x / METER / 100);
     if (m100 > Game.m100) { Game.m100 = m100; Snd.sfx('cp'); pop(P.x + 40, G - 150, m100 * 100 + ' m', '#fff', 22); }
-    L.w = Math.floor(P.x / METER / 500) % 10;
-    if (Game.t % 15 === 0 && P.x / METER % 500 > 250) buildStep((L.w + 1) % 10); // prépare l'univers suivant petit à petit
+    { const w = Math.floor(P.x / METER / 500) % 10; if (w !== L.w) { L.w = w; Snd.start(w, L.bpm, false, Game.t / 60); } } // nouvel univers : nouveau thème, en fondu
+    if (Game.t % 15 === 0 && P.x / METER % 500 > 250) { buildStep((L.w + 1) % 10); if (Game.t % 60 === 0) Snd.prepare((L.w + 1) % 10, L.bpm, false); } // prépare l'univers suivant petit à petit
     if (L.gx < P.x + 2400) extendEndless(L, P.x + 3200);
     if (Game.t % 120 === 0) pruneEndless(L, P.x);
   }
@@ -2734,7 +2926,7 @@ function begin(fromCp) {
 }
 function startMusic() {
   const L = Game.L;
-  Snd.start(L.mode === 'story' ? hashStr('M' + L.i) : hashStr('ENDLESS'), L.bpm, L.mode === 'story' ? L.w : 6, L.boss, Game.t / 60);
+  Snd.start(L.w, L.bpm, L.boss, Game.t / 60);
 }
 function restart(byKey) {
   if (!Game.L) return;
@@ -2746,7 +2938,7 @@ function restart(byKey) {
 
 function die(type) {
   const P = Game.P, L = Game.L, s = D().st;
-  Game.state = 'dying'; Snd.stop(); Snd.sfx('die');
+  Game.state = 'dying'; Snd.muffle(true); Snd.sfx('die');
   s.deaths++; s.dt[type] = (s.dt[type] || 0) + 1;
   if (Game.t - Game.t0 < 90 && !Game.cp) s.fastDeaths++;
   burst(P.x, P.y, 26, curSkin().c[1].length === 7 ? curSkin().c[1] : '#ff3333', 7);
@@ -2782,7 +2974,7 @@ function afterDeath() {
 
 function win() {
   const L = Game.L, d = D();
-  Snd.stop(); Snd.sfx('win');
+  Snd.muffle(); Snd.sfx('win');
   Game.state = 'clear'; Game.clearT = 0; $('hud').classList.add('off');
   Portal.gameplay(false);
   burst(Game.P.x, Game.P.y, 30, '#ffd84a', 6);
@@ -2811,8 +3003,8 @@ function win() {
     Game.next = L.i < 99 ? () => startStory(L.i + 1) : () => { quitToMenu(); openScr('story'); banner(T('congrats'), T('all100'), 3000); };
   }
   banner(L.tut ? T('tutDone') : levelLabel(L) + ' ✓', line2, 1500);
-  if (L.tut) Snd.prepare(hashStr('M0'), WORLDS[0].bpm, 0, false);
-  if (!Game.practice && L.i < 99) { const np = storyParams(L.i + 1); Snd.prepare(hashStr('M' + np.i), np.bpm, np.w, np.boss); }
+  if (L.tut) Snd.prepare(0, WORLDS[0].bpm, false);
+  if (!Game.practice && L.i < 99) { const np = storyParams(L.i + 1); Snd.prepare(np.w, np.bpm, np.boss); if (L.i < 98) { const n2 = storyParams(L.i + 2); Snd.prepare(n2.w, n2.bpm, n2.boss); } }
   Save.save();
   checkAch();
 }
@@ -2945,7 +3137,7 @@ function nextLevel() { for (let i = 0; i < 100; i++) if (!(D().lv[i] && D().lv[i
 function buildHome() {
   const d = D();
   const ni = nextLevel(), np = ni >= 0 ? storyParams(ni) : null, nl = ni >= 0 ? d.lv[ni] : null;
-  if (np) Snd.prepare(hashStr('M' + np.i), np.bpm, np.w, np.boss); // boucle musicale du prochain niveau prête avant de jouer
+  if (np) Snd.prepare(np.w, np.bpm, np.boss); // boucle musicale du prochain niveau prête avant de jouer
   $('bCont').firstChild.textContent = ni === 0 && !nl ? T('play') : ni < 0 ? T('storyDone') : T('cont');
   $('mCont2').textContent = $('mCont').textContent = ni < 0 ? T('replayFor') : (np.boss ? T('boss', bossName(np.w)) : T('level', np.name)) + (nl && nl.pct ? ' · ' + T('recPct', Math.floor(nl.pct * 100)) : '');
   $('hello').textContent = d.name ? T('hello', d.name) : T('tagline');
@@ -2996,7 +3188,7 @@ function buildColl() {
   const d = D(), grid = $('collGrid'); grid.innerHTML = '';
   $('collCount').textContent = `${Object.keys(d.ach).length}/${ACH.length}`;
   document.querySelectorAll('#collKind button').forEach(b => b.classList.toggle('on', b.dataset.k === collK));
-  const items = [{ a: null, sk: collK === 'coat' ? BASE_COAT : NO_COS }].concat(ACH.filter(a => kindOf(a.sk) === collK).map(a => ({ a, sk: a.sk })));
+  const items = (collK === 'coat' ? [{ a: null, sk: BASE_COAT }, { a: null, sk: TUX_COAT }] : [{ a: null, sk: NO_COS }]).concat(ACH.filter(a => kindOf(a.sk) === collK).map(a => ({ a, sk: a.sk })));
   const worn = collK === 'coat' ? curSkin().id : curCos().id;
   for (const { a, sk } of items) {
     const got = !a || !!d.ach[a.id];

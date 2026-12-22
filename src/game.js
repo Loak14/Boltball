@@ -36,6 +36,7 @@ const Inp = { down: false, queued: false };
 function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
 function curSkin() { // pelage
   const t = Game.trialSkin && skinById(Game.trialSkin); if (t && kindOf(t) === 'coat') return t;
+  if (Save.d.skin === 'tux') return TUX_COAT;
   const s = skinById(Save.d.skin); return s.id !== 'base' && kindOf(s) === 'coat' ? s : BASE_COAT;
 }
 function curCos() { // costume
@@ -519,8 +520,8 @@ function tick() {
   if (!isFinite(L.len)) {
     const m100 = Math.floor(P.x / METER / 100);
     if (m100 > Game.m100) { Game.m100 = m100; Snd.sfx('cp'); pop(P.x + 40, G - 150, m100 * 100 + ' m', '#fff', 22); }
-    L.w = Math.floor(P.x / METER / 500) % 10;
-    if (Game.t % 15 === 0 && P.x / METER % 500 > 250) buildStep((L.w + 1) % 10); // prépare l'univers suivant petit à petit
+    { const w = Math.floor(P.x / METER / 500) % 10; if (w !== L.w) { L.w = w; Snd.start(w, L.bpm, false, Game.t / 60); } } // nouvel univers : nouveau thème, en fondu
+    if (Game.t % 15 === 0 && P.x / METER % 500 > 250) { buildStep((L.w + 1) % 10); if (Game.t % 60 === 0) Snd.prepare((L.w + 1) % 10, L.bpm, false); } // prépare l'univers suivant petit à petit
     if (L.gx < P.x + 2400) extendEndless(L, P.x + 3200);
     if (Game.t % 120 === 0) pruneEndless(L, P.x);
   }
@@ -666,7 +667,7 @@ function begin(fromCp) {
 }
 function startMusic() {
   const L = Game.L;
-  Snd.start(L.mode === 'story' ? hashStr('M' + L.i) : hashStr('ENDLESS'), L.bpm, L.mode === 'story' ? L.w : 6, L.boss, Game.t / 60);
+  Snd.start(L.w, L.bpm, L.boss, Game.t / 60);
 }
 function restart(byKey) {
   if (!Game.L) return;
@@ -678,7 +679,7 @@ function restart(byKey) {
 
 function die(type) {
   const P = Game.P, L = Game.L, s = D().st;
-  Game.state = 'dying'; Snd.stop(); Snd.sfx('die');
+  Game.state = 'dying'; Snd.muffle(true); Snd.sfx('die');
   s.deaths++; s.dt[type] = (s.dt[type] || 0) + 1;
   if (Game.t - Game.t0 < 90 && !Game.cp) s.fastDeaths++;
   burst(P.x, P.y, 26, curSkin().c[1].length === 7 ? curSkin().c[1] : '#ff3333', 7);
@@ -714,7 +715,7 @@ function afterDeath() {
 
 function win() {
   const L = Game.L, d = D();
-  Snd.stop(); Snd.sfx('win');
+  Snd.muffle(); Snd.sfx('win');
   Game.state = 'clear'; Game.clearT = 0; $('hud').classList.add('off');
   Portal.gameplay(false);
   burst(Game.P.x, Game.P.y, 30, '#ffd84a', 6);
@@ -743,8 +744,8 @@ function win() {
     Game.next = L.i < 99 ? () => startStory(L.i + 1) : () => { quitToMenu(); openScr('story'); banner(T('congrats'), T('all100'), 3000); };
   }
   banner(L.tut ? T('tutDone') : levelLabel(L) + ' ✓', line2, 1500);
-  if (L.tut) Snd.prepare(hashStr('M0'), WORLDS[0].bpm, 0, false);
-  if (!Game.practice && L.i < 99) { const np = storyParams(L.i + 1); Snd.prepare(hashStr('M' + np.i), np.bpm, np.w, np.boss); }
+  if (L.tut) Snd.prepare(0, WORLDS[0].bpm, false);
+  if (!Game.practice && L.i < 99) { const np = storyParams(L.i + 1); Snd.prepare(np.w, np.bpm, np.boss); if (L.i < 98) { const n2 = storyParams(L.i + 2); Snd.prepare(n2.w, n2.bpm, n2.boss); } }
   Save.save();
   checkAch();
 }
@@ -877,7 +878,7 @@ function nextLevel() { for (let i = 0; i < 100; i++) if (!(D().lv[i] && D().lv[i
 function buildHome() {
   const d = D();
   const ni = nextLevel(), np = ni >= 0 ? storyParams(ni) : null, nl = ni >= 0 ? d.lv[ni] : null;
-  if (np) Snd.prepare(hashStr('M' + np.i), np.bpm, np.w, np.boss); // boucle musicale du prochain niveau prête avant de jouer
+  if (np) Snd.prepare(np.w, np.bpm, np.boss); // boucle musicale du prochain niveau prête avant de jouer
   $('bCont').firstChild.textContent = ni === 0 && !nl ? T('play') : ni < 0 ? T('storyDone') : T('cont');
   $('mCont2').textContent = $('mCont').textContent = ni < 0 ? T('replayFor') : (np.boss ? T('boss', bossName(np.w)) : T('level', np.name)) + (nl && nl.pct ? ' · ' + T('recPct', Math.floor(nl.pct * 100)) : '');
   $('hello').textContent = d.name ? T('hello', d.name) : T('tagline');
@@ -928,7 +929,7 @@ function buildColl() {
   const d = D(), grid = $('collGrid'); grid.innerHTML = '';
   $('collCount').textContent = `${Object.keys(d.ach).length}/${ACH.length}`;
   document.querySelectorAll('#collKind button').forEach(b => b.classList.toggle('on', b.dataset.k === collK));
-  const items = [{ a: null, sk: collK === 'coat' ? BASE_COAT : NO_COS }].concat(ACH.filter(a => kindOf(a.sk) === collK).map(a => ({ a, sk: a.sk })));
+  const items = (collK === 'coat' ? [{ a: null, sk: BASE_COAT }, { a: null, sk: TUX_COAT }] : [{ a: null, sk: NO_COS }]).concat(ACH.filter(a => kindOf(a.sk) === collK).map(a => ({ a, sk: a.sk })));
   const worn = collK === 'coat' ? curSkin().id : curCos().id;
   for (const { a, sk } of items) {
     const got = !a || !!d.ach[a.id];

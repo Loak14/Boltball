@@ -284,7 +284,7 @@ function drawSkin(c, sk, r, t, spin) {
   (PAT[sk.p] || PAT.grad)(c, r, sk, t, spin);
   c.restore();
 }
-function trailColor(sk, i, t) { if (sk.id === 'base') return '#ffc79a';
+function trailColor(sk, i, t) { if (sk.id === 'base') return '#ffc79a'; if (sk.id === 'tux') return '#fff3e2';
   switch (sk.tr) {
     case 'rainbow': return `hsl(${(i * 25 + t * 200) % 360},100%,60%)`;
     case 'fire': return i % 2 ? '#ffcc33' : '#ff4400';

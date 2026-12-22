@@ -29,11 +29,15 @@ Exécuter `supabase-setup.sql` dans un projet Supabase, puis renseigner `LB_URL`
 - Logo : chat endormi en boule (`brand/mark.svg`) + logotype meow (pêche) ball (crème).
 - Police : Baloo 2 ExtraBold, embarquée en base64 au build (`src/fonts/`, licence OFL). Aucune requête externe.
 - Couleurs : indigo #2C2A5C, pêche #FFC79A, corail doux #F7A8A0, crème #FFF3E2. Danger en jeu : corail #FF7D6B (framboise dans le désert, flammes dorées dans le volcan).
-- Héros : chat noir et blanc (`src/cat.js`), 60 pelages et 45 costumes. La sauvegarde garde la clé `boltball_v2`.
+- Héros : chat roux du logo (`src/cat.js`), le noir et blanc est offert à tous, plus 60 pelages et 45 costumes à gagner. La sauvegarde garde la clé `boltball_v2`.
 
 ## Univers (`src/worlds.js`)
 
 Un par chapitre : ciel, astres, plan lointain, plan proche, sol, piques, scies, murs, trous et ambiance animée. Chaque plan est dessiné une fois dans une image puis recopié (deux univers gardés en mémoire au plus). Purement visuel : physique, hitbox et niveaux inchangés. Si un décor gagne en hauteur, mettre `TOPS` à jour.
+
+## Musiques (`src/music.js`)
+
+Un thème original par univers (32 mesures en boucle) et une version boss. Écrits en notes et synthétisés par le jeu dans un Worker : aucun fichier audio. Les tempos viennent de WORLDS et calent les niveaux, ne pas les changer. Après une mort, le morceau continue à la mesure suivante. Après avoir modifié un thème, relancer `python3 tools/mix.py` pour équilibrer les pistes.
 
 ## Dossier de soumission (press/)
 Couvertures, icône, captures, vidéos et textes de fiche. Pour tout régénérer après une modification du jeu :

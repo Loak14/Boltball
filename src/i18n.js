@@ -135,7 +135,7 @@ const ACH_EN = {
 };
 const achName = a => LANG === 'fr' || !ACH_EN[a.id] ? a.n : ACH_EN[a.id][0];
 const achDesc = a => LANG === 'fr' || !ACH_EN[a.id] ? a.d : ACH_EN[a.id][1];
-const skinName = sk => sk.id === 'base' ? 'MEOW' : sk.id === 'none' ? (LANG === 'fr' ? 'AUCUN' : 'NONE') : (LANG === 'fr' || !ACH_EN[sk.id] ? sk.n : ACH_EN[sk.id][0]);
+const skinName = sk => sk.id === 'base' ? 'MEOW' : sk.id === 'tux' ? (LANG === 'fr' ? 'SMOKING' : 'TUXEDO') : sk.id === 'none' ? (LANG === 'fr' ? 'AUCUN' : 'NONE') : (LANG === 'fr' || !ACH_EN[sk.id] ? sk.n : ACH_EN[sk.id][0]);
 
 // Textes fixes de la page : <… data-t="clé"> et <input data-tp="clé"> pour le texte indicatif
 function applyLang() {
