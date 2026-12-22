@@ -67,9 +67,12 @@ function storyParams(i) {
   let rest = Math.max(.15, .9 * Math.pow(.72, w) - k * .04);
   let sp = 6.2 + w * .32 + k * .03;
   let dur = 13 + w * 1.4 + k * .3;
-  if (boss) { d += .15; rest *= .5; sp += .4; dur = Math.min(60, dur * 2.6); }
+  // premier boss : une marche, pas un mur (plus court, un peu plus d'air, accélération plus douce)
+  const b1 = boss && w === 0;
+  if (b1) { d += .1; rest *= .65; sp += .3; dur *= 1.9; }
+  else if (boss) { d += .15; rest *= .5; sp += .4; dur = Math.min(60, dur * 2.6); }
   const name = boss ? BOSS[w] : `${w + 1}-${k + 1}`;
-  return { mode: 'story', i, w, boss, d: clamp(d, 0, 1), rest, sp: +sp.toFixed(2), bpm: WORLDS[w].bpm, dur, name, lvlEq: i, comboW: (.8 + w * .4) * (boss ? 2.2 : 1) };
+  return { mode: 'story', i, w, boss, d: clamp(d, 0, 1), rest, sp: +sp.toFixed(2), bpm: WORLDS[w].bpm, dur, name, lvlEq: i, acc: b1 ? 1.08 : 1.12, comboW: (.8 + w * .4) * (boss ? 2.2 : 1) };
 }
 
 // ── PASSAGES (chunks) ────────────────────────────────────────────
@@ -233,8 +236,8 @@ function genStory(i, fix) {
   c.unl = Object.keys(UNLOCK).filter(t => UNLOCK[t] <= i);
   const len = Math.round(p.sp * 60 * p.dur);
   const L = { ...p, len, obs: [], gaps: [] };
-  // Boss : la seconde moitié accélère de 12 %
-  L.spAt = p.boss ? (x => x > len / 2 ? p.sp * 1.12 : p.sp) : (() => p.sp);
+  // Boss : la seconde moitié accélère (8 % au chapitre 1, 12 % ensuite)
+  L.spAt = p.boss ? (x => x > len / 2 ? p.sp * p.acc : p.sp) : (() => p.sp);
   let phase2 = false;
   let x = c.q(c.B * 4), last = null, first = true;
   const fresh = Object.keys(NEWSIGN).find(t => UNLOCK[t] === i);
@@ -247,7 +250,7 @@ function genStory(i, fix) {
     const res = CH[type](x, c);
     if (res.end > len - c.B * 2) break;
     L.obs.push(...res.obs); if (res.gaps) L.gaps.push(...res.gaps);
-    if (p.boss && !phase2 && x > len / 2) { phase2 = true; const u = c.unl; c = chunkCtx(rng, p.sp * 1.12, Math.min(1, p.d + .05), p.bpm); c.unl = u; }
+    if (p.boss && !phase2 && x > len / 2) { phase2 = true; const u = c.unl; c = chunkCtx(rng, p.sp * p.acc, Math.min(1, p.d + .05), p.bpm); c.unl = u; }
     const rest = p.rest * (1 + rng() * .45);
     x = c.q(res.end + Math.max(rest * c.B, c.R1 * Math.max(.28, .45 - p.w * .03)));
     last = type; first = false;
