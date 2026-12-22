@@ -60,19 +60,21 @@ const NEWSIGN = {
 };
 
 // Mode hardcore : départ déjà nerveux, gros palier après chaque boss, boss long et brutal
-const CH_D = [.3, .55, .7, .8, .86, .9, .93, .96, .98, 1];
+// EASE : marge offerte aux premiers chapitres (portes plus hautes, plus de place autour des murs), nulle à partir du chapitre 5
+const EASE = [1, .7, .45, .2];
+const CH_D = [.2, .34, .5, .66, .86, .9, .93, .96, .98, 1];
 function storyParams(i) {
   const w = Math.floor(i / 10), k = i % 10, boss = k === 9;
   let d = CH_D[w] + k * .02;
   let rest = Math.max(.15, .9 * Math.pow(.72, w) - k * .04);
   let sp = 6.2 + w * .32 + k * .03;
   let dur = 13 + w * 1.4 + k * .3;
-  // premier boss : une marche, pas un mur (plus court, un peu plus d'air, accélération plus douce)
-  const b1 = boss && w === 0;
-  if (b1) { d += .1; rest *= .65; sp += .3; dur *= 1.9; }
+  // boss des chapitres 1 à 4 : progressifs (plus courts, plus d'air, accélération plus douce)
+  const e = EASE[w] || 0;
+  if (boss && e) { d += .12 - .07 * e; rest *= .5 + .3 * e; sp += .4 - .2 * e; dur *= 2.4 - .7 * e; }
   else if (boss) { d += .15; rest *= .5; sp += .4; dur = Math.min(60, dur * 2.6); }
   const name = boss ? BOSS[w] : `${w + 1}-${k + 1}`;
-  return { mode: 'story', i, w, boss, d: clamp(d, 0, 1), rest, sp: +sp.toFixed(2), bpm: WORLDS[w].bpm, dur, name, lvlEq: i, acc: b1 ? 1.08 : 1.12, comboW: (.8 + w * .4) * (boss ? 2.2 : 1) };
+  return { mode: 'story', i, w, boss, d: clamp(d, 0, 1), rest, sp: +sp.toFixed(2), bpm: WORLDS[w].bpm, dur, name, lvlEq: i, e, acc: 1.12 - .06 * e, comboW: (.8 + w * .4) * (boss ? 2.2 : 1) };
 }
 
 // ── PASSAGES (chunks) ────────────────────────────────────────────
@@ -135,7 +137,7 @@ const CH = {
   },
   wal(x, c) {
     const low = c.r() < .3;
-    const gh = Math.round(2 * PR + lerp(74, 40, c.d));
+    const gh = Math.round(2 * PR + lerp(74, 40, c.d) + 45 * (c.e || 0));
     const L = low ? 0 : Math.round(lerp(40, 115, c.r()));
     return { obs: [{ t: 'wal', x, gs: G - L - gh, gh }], end: Math.round(x + WALL_W + (L > 0 ? c.R1 * .3 : 0)) };
   },
@@ -196,6 +198,24 @@ const CH = {
   },
 };
 
+// Air autour des murs (chapitres 1 à 4) : place pour retomber et ressauter, et pics courts juste avant une porte
+function airWalls(res, prev, c) {
+  const need = c.R1 * (.55 + .45 * c.e), half = c.B / 2;
+  const its = res.obs.concat(res.gaps || []).sort((a, b) => a.x - b.x);
+  let sh = 0;
+  for (const o of its) {
+    const wall = o.t === 'wal';
+    o.x += sh;
+    if (wall && prev.o && prev.o.t === 'spk' && !prev.plt && prev.o.w > 66 && prev.o.w < 140) { prev.o.w = 66; prev.end = prev.o.x + 66; }
+    if ((wall || prev.wall) && o.x - prev.end < need) { const add = Math.ceil((need - (o.x - prev.end)) / half) * half; o.x += add; sh += add; }
+    const end = o.t === 'saw' || o.t === 'msaw' ? o.x + o.r : wall ? o.x + WALL_W : o.x + o.w;
+    if (o.t === 'plt' || o.t === 'mpl') prev.plt = true; else { prev.plt = false; prev.o = o; }
+    prev.end = wall || prev.wall ? end : Math.max(prev.end, end); prev.wall = wall;
+  }
+  res.end += sh;
+  return res;
+}
+
 function pickChunk(rng, lvlEq, last, comboW) {
   const types = Object.keys(UNLOCK).filter(t => UNLOCK[t] <= lvlEq);
   const ws = types.map(t => {
@@ -233,13 +253,14 @@ function genStory(i, fix) {
   if (fix === undefined) fix = (typeof SEEDFIX !== 'undefined' && SEEDFIX[i]) || 0;
   const rng = rngOf(hashStr('BOLT' + i + '_' + fix));
   let c = chunkCtx(rng, p.sp, p.d, p.bpm);
-  c.unl = Object.keys(UNLOCK).filter(t => UNLOCK[t] <= i);
+  c.unl = Object.keys(UNLOCK).filter(t => UNLOCK[t] <= i); c.e = p.e;
   const len = Math.round(p.sp * 60 * p.dur);
   const L = { ...p, len, obs: [], gaps: [] };
-  // Boss : la seconde moitié accélère (8 % au chapitre 1, 12 % ensuite)
+  // Boss : la seconde moitié accélère (6 % au chapitre 1, 12 % dès le chapitre 5)
   L.spAt = p.boss ? (x => x > len / 2 ? p.sp * p.acc : p.sp) : (() => p.sp);
   let phase2 = false;
-  let x = c.q(c.B * 4), last = null, first = true;
+  let x = c.q(c.B * 4), last = null, first = true, walls = 0;
+  const prev = { end: 0, wall: false, o: null, plt: false };
   const fresh = Object.keys(NEWSIGN).find(t => UNLOCK[t] === i);
   if (i === 0) L.obs.push({ t: 'sign', x: 60, key: 'tap', txt: 'TAPE OU ESPACE : SAUT' });
   if (i === 1) L.obs.push({ t: 'sign', x: 60, key: 'hold', txt: 'MAINTIENS : SAUT PLUS HAUT' });
@@ -247,10 +268,14 @@ function genStory(i, fix) {
   while (x < len - c.B * 4) {
     let type = first && fresh ? fresh : pickChunk(rng, p.lvlEq, last, p.comboW);
     if (first && fresh) L.obs.push({ t: 'sign', x: Math.round(x - c.B * 2.5), key: fresh, txt: NEWSIGN[fresh] });
-    const res = CH[type](x, c);
+    // jamais plus de 2 murs de suite dans les chapitres 1 à 4
+    if (p.e && !(first && fresh)) { let g = 0; while (walls && (type === 'wal' || type === 'wal2') && g++ < 20) type = pickChunk(rng, p.lvlEq, last, p.comboW); }
+    walls = type === 'wal' || type === 'wal2' ? 1 : 0;
+    let res = CH[type](x, c);
+    if (p.e) res = airWalls(res, prev, c);
     if (res.end > len - c.B * 2) break;
     L.obs.push(...res.obs); if (res.gaps) L.gaps.push(...res.gaps);
-    if (p.boss && !phase2 && x > len / 2) { phase2 = true; const u = c.unl; c = chunkCtx(rng, p.sp * p.acc, Math.min(1, p.d + .05), p.bpm); c.unl = u; }
+    if (p.boss && !phase2 && x > len / 2) { phase2 = true; const u = c.unl; c = chunkCtx(rng, p.sp * p.acc, Math.min(1, p.d + .05), p.bpm); c.unl = u; c.e = p.e; }
     const rest = p.rest * (1 + rng() * .45);
     x = c.q(res.end + Math.max(rest * c.B, c.R1 * Math.max(.28, .45 - p.w * .03)));
     last = type; first = false;

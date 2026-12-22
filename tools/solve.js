@@ -66,10 +66,8 @@ function nearObs(L, x) {
   return L.obs.filter(o => o.x1 > x - 400 && o.x0 < x + 200).map(o => o.t + '@' + Math.round(o.x)).join(' ');
 }
 
-// graines choisies à la main pour la difficulté (mesurée avec tools/bot.js), à ne pas remettre à 0
-const PIN = { 9: 2 };
-
-if (typeof SEEDFIX === 'undefined') { const m = require('fs').readFileSync(path.join(__dirname, '../src/seedfix.js'), 'utf8').match(/\[.*\]/); global.SEEDFIX = JSON.parse(m[0]); }
+// Les chapitres 1 à 4 gardent la graine choisie pour sa marge de saut (tools/pick.js)
+global.SEEDFIX = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../src/seedfix.js'), 'utf8').match(/\[.*\]/)[0]);
 if (process.argv[2] === 'respawn') {
   // Vérifie que chaque niveau reste faisable depuis le point de départ rapproché des essais suivants
   let fails = 0;
@@ -102,7 +100,7 @@ if (process.argv[2] === 'respawn') {
   const fix = [], coins = [];
   const from = +process.argv[2] || 0, to = +process.argv[3] || 99;
   for (let i = from; i <= to; i++) {
-    let f = PIN[i] || 0, res;
+    let f = i < 40 ? SEEDFIX[i] : 0, res;
     for (; f < 40; f++) {
       const L = C.genStory(i, f);
       res = solve(L, Math.ceil(L.len / L.sp) + 5);

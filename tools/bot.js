@@ -59,9 +59,12 @@ function run(L, sig, r, memo) {
     if (ev.startsWith('die')) return P.x / L.len;
   }
 }
-module.exports = { run };
+// marge de chaque saut (en frames) quand on joue parfaitement : les plus petites = les passages les plus serrés
+function margins(L) { const m = new Map(); const q = run(L, 0, C.rngOf(7), m); return { q, w: [...m.entries()].filter(e => e[1]).map(e => [Math.round(parseInt(e[0]) * L.sp / L.len * 100), Math.round(e[1].w)]) }; }
+module.exports = { run, margins };
 if (require.main === module) {
   const [ls, s, n, f] = process.argv.slice(2);
+  if (s === 'marges') { for (const i of ls.split(',').map(Number)) { const L = C.genStory(i, f === undefined ? undefined : +f), m = margins(L), v = m.w.map(e => e[1]).sort((a, b) => a - b); console.log(L.name, 'fin', m.q, 'sauts', v.length, 'min', v.slice(0, 6).join(' '), 'médiane', v[v.length >> 1]); } process.exit(); }
   for (const i of ls.split(',').map(Number)) {
     const L = C.genStory(i, f === undefined ? undefined : +f), r = C.rngOf(7), memo = new Map(), dz = Array(10).fill(0); let w = 0;
     for (let k = 0; k < +n; k++) { const q = run(L, +s, r, memo); if (q === 1) w++; else dz[Math.floor(q * 10)]++; }
