@@ -27,7 +27,7 @@ function catCols(sk) {
   return { main: sk.c[1], light: sk.c[0], dark: sk.c[2], eye: typeof sk.x === 'string' && /^#/.test(sk.x) ? sk.x : '#ffd84a' };
 }
 function isDark(hex) { if (!/^#[0-9a-f]{6}$/i.test(hex)) return false; const n = parseInt(hex.slice(1), 16); return (n >> 16 & 255) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 < 70; }
-function rim(c, r, main) { if (isDark(main)) { c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = r * .07; c.stroke(); } }
+function rim(c, r, main) { if (isDark(main)) { c.strokeStyle = 'rgba(255,243,226,.6)'; c.lineWidth = r * .08; c.stroke(); } }
 function catMain(sk, t) { return COAT_OF[sk.p] === 'rainbow' ? `hsl(${(t * 90) % 360},85%,58%)` : catCols(sk).main; }
 
 // motif du pelage, dessiné par-dessus la couleur de base (le tracé courant sert de masque)
@@ -212,12 +212,12 @@ function drawCat(c, coat, cos, r, t, spin, curl, ph) {
     c.rotate(spin);
     c.fillStyle = main; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); rim(c, r, main);
     c.beginPath(); c.arc(0, 0, r, 0, TAU); furPattern(c, coat, r, t);
-    // queue enroulée sur le bas, bout clair
-    c.strokeStyle = coat.tc || k.dark; c.lineWidth = r * .3; c.beginPath(); c.arc(0, 0, r * .8, .5, 2.9); c.stroke();
-    c.strokeStyle = k.light; c.beginPath(); c.arc(0, 0, r * .8, 2.65, 2.9); c.stroke();
-    // pattes repliées
-    c.fillStyle = k.light; for (const [x, y] of [[.42, .5], [.62, .3]]) { c.beginPath(); c.arc(x * r, y * r, r * .16, 0, TAU); c.fill(); }
-    c.save(); c.translate(r * .2, -r * .32); c.rotate(.15); catHead(c, coat, r * .6, t, true); catCostume(c, cos, r * .6, t); c.restore();
+    // grosse tête ronde au centre, queue enroulée devant, bout clair (même pose que le logo)
+    c.save(); c.translate(0, -r * .22); catHead(c, coat, r * .7, t, true); catCostume(c, cos, r * .7, t); c.restore();
+    const tc = coat.tc || main;
+    c.strokeStyle = isDark(tc) ? 'rgba(255,243,226,.6)' : k.dark; c.lineWidth = r * .4; c.beginPath(); c.arc(0, 0, r * .82, .35, 2.55); c.stroke();
+    c.strokeStyle = tc; c.lineWidth = r * .27; c.beginPath(); c.arc(0, 0, r * .82, .35, 2.55); c.stroke();
+    c.strokeStyle = k.light; c.beginPath(); c.arc(0, 0, r * .82, 2.3, 2.55); c.stroke();
   } else {
     // ── en course : galop à 4 pattes ──
     const bob = Math.abs(Math.sin(ph)) * r * .1, sw = Math.sin(ph), sw2 = Math.sin(ph + 1.2);

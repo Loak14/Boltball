@@ -6,7 +6,7 @@ from press_lib import *
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'press'
 # (niveau, tick de départ, secondes, finir par une mort)
-SEGMENTS = [(12, 60, 6.0, False), (39, 1640, 7.0, False), (88, 480, 5.0, True)]
+SEGMENTS = [(12, 60, 6.0, False), (66, 700, 7.0, False), (88, 480, 5.0, True)]
 
 async def film(b, w, h, name):
     fr = pathlib.Path(__file__).resolve().parent / f'frames_{w}x{h}'

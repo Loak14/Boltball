@@ -12,7 +12,7 @@ Meowball is a hardcore one-tap runner. Your cat sprints on its own and curls int
 
 Spikes, saws, walls, moving platforms, jump pads and low ceilings, all synced to the music. You will die. A lot. Retry is instant, so every death teaches you the next jump.
 
-- 100 hand-tuned levels across 10 worlds, with a boss every 10 levels
+- 100 hand-tuned levels across 10 hand-drawn worlds: rooftops, forest, harbor, desert, summits, kibble factory, funfair, space, volcano and storm, with a boss at the end of each
 - Earn up to 3 stars per level: clear it, clear it in 5 deaths or less, clear it without dying
 - 3 hidden bolts in every level, placed on the riskiest lines
 - Endless mode: how far can you go as the speed keeps rising?
@@ -46,7 +46,7 @@ Meowball est un runner hardcore à une seule touche. Ton chat fonce tout seul et
 
 Piques, scies, murs, plateformes mobiles, tremplins et plafonds bas, tous calés sur la musique. Tu vas mourir. Beaucoup. Le retry est instantané, alors chaque mort t'apprend le saut suivant.
 
-- 100 niveaux répartis dans 10 mondes, avec un boss tous les 10 niveaux
+- 100 niveaux dans 10 univers dessinés : toits, forêt, port, désert, sommets, usine à croquettes, fête foraine, espace, volcan et orage, avec un boss à la fin de chacun
 - Jusqu'à 3 étoiles par niveau : le finir, le finir en 5 morts maximum, le finir sans mourir
 - 3 éclairs cachés dans chaque niveau, sur les trajectoires les plus risquées
 - Mode Endless : jusqu'où iras-tu pendant que la vitesse augmente ?

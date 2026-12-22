@@ -81,8 +81,8 @@ function T(k, ...a) {
 }
 
 // Mondes, boss et panneaux (les noms français restent dans core.js, utilisés par le solveur)
-const WORLD_EN = ['AWAKENING', 'WIRES', 'THE SAWMILL', 'ABYSS', 'RED DESERT', 'THE FACTORY', 'AURORA', 'THE VOID', 'INFERNO', 'HEART OF THE BOLT'];
-const BOSS_EN = ['THE WARDEN', 'THE KNOT', 'THE GREAT BLADE', 'LEVIATHAN', 'THE MIRAGE', 'THE PRESS', 'THE VEIL', 'THE ABSENCE', 'THE BLAZE', 'THE BOLT'];
+const WORLD_EN = ['THE ROOFTOPS', 'THE FOREST', 'THE HARBOR', 'THE DESERT', 'THE SUMMITS', 'THE KIBBLE FACTORY', 'THE FUNFAIR', 'OUTER SPACE', 'THE VOLCANO', 'THE STORM'];
+const BOSS_EN = ['THE BIG TOM', 'THE OWL', 'THE TEMPEST', 'THE SPHINX', 'THE AVALANCHE', 'THE PRESS', 'THE BIG LOOP', 'THE BLACK HOLE', 'THE ERUPTION', 'THE BOLT'];
 const worldName = w => LANG === 'fr' ? WORLDS[w].n : WORLD_EN[w];
 const bossName = w => LANG === 'fr' ? BOSS[w] : BOSS_EN[w];
 const SIGN = {
@@ -99,10 +99,10 @@ const signText = o => o.key && SIGN[o.key] ? SIGN[o.key][LANG === 'fr' ? 1 : 0] 
 
 // Exploits : [nom, description] en anglais (le français est dans achievements.js)
 const ACH_EN = {
-  h1: ['SPARK', 'Clear level 1'], h10: ['AWAKENED', 'Clear chapter 1 (AWAKENING)'], h20: ['WIRED', 'Clear chapter 2 (WIRES)'],
-  h30: ['SAWTOOTH', 'Clear chapter 3 (THE SAWMILL)'], h40: ['ABYSSAL', 'Clear chapter 4 (ABYSS)'], h50: ['MIRAGE', 'Clear chapter 5 (RED DESERT)'],
-  h60: ['COG', 'Clear chapter 6 (THE FACTORY)'], h70: ['AURORA', 'Clear chapter 7 (AURORA)'], h80: ['NOTHINGNESS', 'Clear chapter 8 (THE VOID)'],
-  h90: ['INFERNAL', 'Clear chapter 9 (INFERNO)'], h100: ['ABSOLUTE THUNDER', 'Clear all 100 levels'],
+  h1: ['SPARK', 'Clear level 1'], h10: ['ALLEY CAT', 'Clear chapter 1 (THE ROOFTOPS)'], h20: ['FOREST CAT', 'Clear chapter 2 (THE FOREST)'],
+  h30: ['SEA CAT', 'Clear chapter 3 (THE HARBOR)'], h40: ['SACRED CAT', 'Clear chapter 4 (THE DESERT)'], h50: ['SUMMIT SUN', 'Clear chapter 5 (THE SUMMITS)'],
+  h60: ['COG', 'Clear chapter 6 (THE KIBBLE FACTORY)'], h70: ['FIREWORK', 'Clear chapter 7 (THE FUNFAIR)'], h80: ['ASTROCAT', 'Clear chapter 8 (OUTER SPACE)'],
+  h90: ['INFERNAL', 'Clear chapter 9 (THE VOLCANO)'], h100: ['ABSOLUTE THUNDER', 'Clear all 100 levels'],
   leg: ['LEGEND', 'Clear all 100 levels with under 500 deaths (best tries)'],
   f1: ['UNTOUCHED', 'Clear a level without dying'], f10: ['FLAWLESS', 'Clear 10 levels without dying'], f25: ['SURGEON', 'Clear 25 levels without dying'],
   f50: ['MACHINE', 'Clear 50 levels without dying'], f100: ['PERFECT', 'Clear all 100 levels without dying'], fb: ['BOSS SLAYER', 'Clear a boss level without dying'],
@@ -126,8 +126,8 @@ const ACH_EN = {
   dc1: ['CHALLENGE ACCEPTED', 'Play a daily run'], dc7: ['WEEKLY', 'Play the daily run on 7 different days'], dc30: ['MONTHLY', 'Play the daily run on 30 different days'],
   dc1k: ['DAILY CHAMPION', 'Run 1,000 m on a daily run'], sh: ['MESSENGER', 'Share a score'],
   top100: ['RANKED', 'Reach the Endless world top 100'], top10: ['ELITE', 'Reach the Endless world top 10'],
-  c3a: ['AWAKENING GEM', '3 stars on all of chapter 1'], c3c: ['SILVER BLADE', '3 stars on all of chapter 3'], c3e: ['DESERT ROSE', '3 stars on all of chapter 5'],
-  c3g: ['BOREAL', '3 stars on all of chapter 7'], c3j: ['PURE BOLT', '3 stars on all of chapter 10'],
+  c3a: ['ROOFTOP GEM', '3 stars on all of chapter 1'], c3c: ['HARBOR SILVER', '3 stars on all of chapter 3'], c3e: ['SNOW ROSE', '3 stars on all of chapter 5'],
+  c3g: ['CAROUSEL', '3 stars on all of chapter 7'], c3j: ['PURE BOLT', '3 stars on all of chapter 10'],
   col10: ['SHOWCASE', 'Unlock 10 skins'], col25: ['MUSEUM', 'Unlock 25 skins'], col50: ['TREASURE', 'Unlock 50 skins'], col75: ['RELIC', 'Unlock 75 skins'],
   logo: ['HIDDEN BOLT', 'Secret: the title hides something'], silent: ['MIME', 'Secret: clear a level in complete silence'], god: ['GOD OF THUNDER', 'Clear level 100 without dying'],
   b10: ['ELECTRICIAN', 'Collect 10 bolts'], b50: ['HIGH VOLTAGE', 'Collect 50 bolts'], b100: ['SUPERCHARGED', 'Collect 100 bolts'], b200: ['THUNDERSTRUCK', 'Collect 200 bolts'],

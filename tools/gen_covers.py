@@ -4,15 +4,16 @@ from playwright.async_api import async_playwright
 from press_lib import *
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'press'; OUT.mkdir(exist_ok=True)
-COVER_LVL = 33  # monde ABYSSES : fond bleu, la balle rouge ressort
+COVER_LVL = 5  # LES TOITS : ciel violet et pêche, les couleurs de la marque
 
 OVERLAY = """([w, h, tag]) => {
   const fs = Math.round(Math.min(w * .12, h * .17));
   const d = document.createElement('div'); d.id = '__ov';
   d.style.cssText = `position:fixed;left:0;right:0;top:${Math.round(h * (h > w ? .12 : .06))}px;text-align:center;pointer-events:none;z-index:99`;
-  const mark = document.querySelector('#logo .mark').outerHTML.replaceAll('lgB', 'lgC');
-  d.innerHTML = `<div class="logo" style="font-size:${fs}px;justify-content:center">${mark}<div><span>MEOW</span>BALL</div></div>` +
-    (tag ? `<div style="font:italic 900 ${Math.round(fs * .2)}px var(--disp);color:#ffd84a;letter-spacing:.3em;margin-top:${Math.round(fs * .14)}px;text-shadow:0 3px 10px rgba(0,0,0,.8)">DIE · RETRY · DOMINATE</div>` : '');
+  const mark = document.querySelector('#logo .mark').outerHTML;
+  d.innerHTML = `<div class="logo" style="font-size:${fs}px;justify-content:center">${mark}<div><span>meow</span>ball</div></div>` +
+    (tag ? `<div style="font:800 ${Math.round(fs * .2)}px var(--disp);color:#fff3e2;letter-spacing:.3em;margin-top:${Math.round(fs * .14)}px;text-shadow:0 2px 0 rgba(28,24,64,.7)">DIE · RETRY · DOMINATE</div>` : '');
+  const v = document.createElement('div'); v.style.cssText = 'position:fixed;left:0;right:0;top:0;height:52%;background:linear-gradient(rgba(44,42,92,.95),rgba(44,42,92,.82) 45%,rgba(44,42,92,0));z-index:98'; document.body.appendChild(v);
   document.body.appendChild(d);
 }"""
 
@@ -55,16 +56,14 @@ async def main():
             await pg.screenshot(path=str(OUT / name), type='jpeg', quality=90)
             print(name, errs or 'ok'); await ctx.close()
 
-        # icône : le symbole de la marque (balle de feu + éclair + traits de vitesse) sur fond Void
+        # icône : le chat endormi en boule sur fond indigo
         ctx = await b.new_context(viewport={'width': 512, 'height': 512}); pg = await ctx.new_page()
         mark = (pathlib.Path(__file__).resolve().parent.parent / 'brand' / 'mark.svg').read_text()
-        await pg.set_content("""<body style="margin:0;background:radial-gradient(circle at 56% 52%,#4a0a18,#0b0712 70%);width:512px;height:512px;position:relative;overflow:hidden">
-<svg width="512" height="512" style="position:absolute;inset:0"><g fill="#FF6A3D"><rect x="36" y="190" width="120" height="22" rx="11" opacity=".35"/><rect x="18" y="250" width="150" height="22" rx="11" opacity=".7"/><rect x="50" y="310" width="110" height="22" rx="11" opacity=".35"/></g></svg>
-<div style="position:absolute;left:118px;top:70px;width:370px;height:370px">""" + mark.replace('<svg ', '<svg width="370" height="370" ') + "</div></body>")
+        await pg.set_content("""<body style="margin:0;background:#2c2a5c;width:512px;height:512px;display:grid;place-items:center">""" + mark.replace('<svg ', '<svg width="452" height="452" ') + "</body>")
         await pg.screenshot(path=str(OUT / 'icon-512.png')); await ctx.close(); print('icon ok')
 
         # captures de gameplay réelles, avec l'interface du jeu
-        shots = [(12, .3), (39, .55), (66, .75), (88, .5), (33, .45)]
+        shots = [(12, .3), (23, .5), (45, .5), (66, .6), (77, .5)]
         for k, (lvl, where) in enumerate(shots, 1):
             ctx = await b.new_context(); await ctx.add_init_script(INIT); pg = await ctx.new_page(); await pg.goto(IDX)
             bt2 = await best_tick(pg, lvl, where - .2, where + .2, 40, 190); await ctx.close()

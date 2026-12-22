@@ -26,11 +26,14 @@ Exécuter `supabase-setup.sql` dans un projet Supabase, puis renseigner `LB_URL`
 
 ## Identité visuelle
 
-- Héros : un chat noir et blanc qui court au sol et se roule en boule en l'air (`src/cat.js`). Hitbox ronde inchangée, physique identique.
-- Récompenses : chaque exploit débloque un pelage (60) ou un costume (45), combinables. Le type vient du motif de l'ancien skin, couleurs conservées.
-- Logo : chat roulé en boule (`brand/mark.svg`) + logotype MEOW (rouge #FF3344) BALL (#F4F1EC). La sauvegarde garde la clé `boltball_v2` pour ne perdre aucune progression.
-- Police : Exo 2 Black Italic, embarquée en base64 dans index.html au build (`src/fonts/`, licence OFL). Aucune requête externe, compatible Poki.
-- Couleurs : Bolt Red #FF3344, Volt Yellow #FFD84A, Ember #FF6A3D, Void #0B0712, Smoke #2E2638, Bone #F4F1EC.
+- Logo : chat endormi en boule (`brand/mark.svg`) + logotype meow (pêche) ball (crème).
+- Police : Baloo 2 ExtraBold, embarquée en base64 au build (`src/fonts/`, licence OFL). Aucune requête externe.
+- Couleurs : indigo #2C2A5C, pêche #FFC79A, corail doux #F7A8A0, crème #FFF3E2. Danger en jeu : corail #FF7D6B (framboise dans le désert, flammes dorées dans le volcan).
+- Héros : chat noir et blanc (`src/cat.js`), 60 pelages et 45 costumes. La sauvegarde garde la clé `boltball_v2`.
+
+## Univers (`src/worlds.js`)
+
+Un par chapitre : ciel, astres, plan lointain, plan proche, sol, piques, scies, murs, trous et ambiance animée. Chaque plan est dessiné une fois dans une image puis recopié (deux univers gardés en mémoire au plus). Purement visuel : physique, hitbox et niveaux inchangés. Si un décor gagne en hauteur, mettre `TOPS` à jour.
 
 ## Dossier de soumission (press/)
 Couvertures, icône, captures, vidéos et textes de fiche. Pour tout régénérer après une modification du jeu :

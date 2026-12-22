@@ -37,18 +37,18 @@ function tri(v, mi, ma) {
 
 // ── MONDES (10 chapitres de 10 niveaux) ──────────────────────────
 const WORLDS = [
-  { n: 'ÉVEIL',            bpm: 116, c1: '#07071a', c2: '#1b0b35', gr: '#0d0d26', ed: '#5a5ae6', ac: '#ff3355', ob: '#e0284a', sil: 'hills',   root: 57, minor: true },
-  { n: 'CÂBLES',           bpm: 120, c1: '#03140f', c2: '#062a1f', gr: '#04140f', ed: '#19c48a', ac: '#39ffb0', ob: '#ff3d6e', sil: 'towers',  root: 55, minor: true },
-  { n: 'LA SCIERIE',       bpm: 124, c1: '#1a0b05', c2: '#2c1206', gr: '#170a04', ed: '#d07a2a', ac: '#ffb347', ob: '#ff4b2b', sil: 'teeth',   root: 52, minor: true },
-  { n: 'ABYSSES',          bpm: 126, c1: '#020818', c2: '#04203a', gr: '#031024', ed: '#2a8bd6', ac: '#4fd8ff', ob: '#ff5577', sil: 'waves',   root: 50, minor: true },
-  { n: 'DÉSERT ROUGE',     bpm: 130, c1: '#1f0705', c2: '#4a160a', gr: '#260a05', ed: '#e0573a', ac: '#ffd27a', ob: '#ff2e2e', sil: 'dunes',   root: 53, minor: false },
-  { n: 'L’USINE',          bpm: 134, c1: '#0d0d10', c2: '#1d1d24', gr: '#111116', ed: '#8a8aa0', ac: '#ffe14d', ob: '#ff3b3b', sil: 'factory', root: 48, minor: true },
-  { n: 'AURORE',           bpm: 136, c1: '#05061a', c2: '#0b2b33', gr: '#071420', ed: '#4dffc3', ac: '#c08cff', ob: '#ff4f9a', sil: 'peaks',   root: 57, minor: false },
-  { n: 'LE VIDE',          bpm: 140, c1: '#000000', c2: '#0a0014', gr: '#050008', ed: '#7a3cff', ac: '#ffffff', ob: '#ff2266', sil: 'cubes',   root: 49, minor: true },
-  { n: 'INFERNO',          bpm: 146, c1: '#200000', c2: '#3d0700', gr: '#1a0300', ed: '#ff5a1f', ac: '#ffcc33', ob: '#ff1a1a', sil: 'flames',  root: 52, minor: true },
-  { n: 'CŒUR DE L’ÉCLAIR', bpm: 152, c1: '#0a0a00', c2: '#2a2400', gr: '#141200', ed: '#ffe14d', ac: '#ffffff', ob: '#ff3333', sil: 'bolts',   root: 54, minor: true },
+  { n: 'LES TOITS', bpm: 116, c1: '#3d2f6b', c2: '#ffc08f', gr: '#2a1f44', ed: '#f0b58a', ac: '#ffe3a0', ob: '#ff7d6b', root: 57, minor: true },
+  { n: 'LA FORÊT', bpm: 120, c1: '#7fc7c4', c2: '#e9f3c4', gr: '#3d2f34', ed: '#8ccf7e', ac: '#fff2a8', ob: '#ff7d6b', root: 55, minor: true },
+  { n: 'LE PORT', bpm: 124, c1: '#8fd0e0', c2: '#ffe4c4', gr: '#2f7391', ed: '#dba67d', ac: '#fff6ea', ob: '#ff7d6b', root: 52, minor: true },
+  { n: 'LE DÉSERT', bpm: 126, c1: '#f59a86', c2: '#ffd59a', gr: '#8a4638', ed: '#f2c078', ac: '#fff0b8', ob: '#a62c5c', root: 50, minor: true },
+  { n: 'LES SOMMETS', bpm: 130, c1: '#1d2454', c2: '#8fb7dc', gr: '#5f9cc4', ed: '#ffffff', ac: '#7ff0cf', ob: '#ff7d6b', root: 53, minor: false },
+  { n: 'L’USINE À CROQUETTES', bpm: 134, c1: '#2b4a5e', c2: '#f0c48f', gr: '#243a48', ed: '#f3c677', ac: '#ffe9bd', ob: '#ff7d6b', root: 48, minor: true },
+  { n: 'LA FÊTE FORAINE', bpm: 136, c1: '#241f5a', c2: '#f48fa8', gr: '#35245e', ed: '#ffe3a0', ac: '#a9e3cf', ob: '#ff7d6b', root: 57, minor: false },
+  { n: 'L’ESPACE', bpm: 140, c1: '#1a1440', c2: '#4a3a8c', gr: '#5a4ba4', ed: '#d9ceff', ac: '#ffe3a0', ob: '#ff7d6b', root: 49, minor: true },
+  { n: 'LE VOLCAN', bpm: 146, c1: '#2e1238', c2: '#f58a55', gr: '#24102c', ed: '#ff9a5c', ac: '#ffe08a', ob: '#ffb85c', root: 52, minor: true },
+  { n: 'L’ORAGE', bpm: 152, c1: '#1f2450', c2: '#9aa0de', gr: '#6a72b8', ed: '#f3f1ff', ac: '#ffe08a', ob: '#ff7d6b', root: 54, minor: true },
 ];
-const BOSS = ['LE GARDIEN', 'LE NŒUD', 'LA GRANDE LAME', 'LE LÉVIATHAN', 'LE MIRAGE', 'LA PRESSE', 'LE VOILE', 'L’ABSENCE', 'LE BRASIER', 'L’ÉCLAIR'];
+const BOSS = ['LE GRAND MATOU', 'LE HIBOU', 'LA TEMPÊTE', 'LE SPHINX', 'L’AVALANCHE', 'LA PRESSE', 'LE GRAND HUIT', 'LE TROU NOIR', 'L’ÉRUPTION', 'L’ÉCLAIR'];
 
 // Niveau d'apparition de chaque type de passage (tout est disponible dès le chapitre 3)
 const UNLOCK = { spk: 0, gap: 0, spk2: 0, spkL: 1, sawrow: 2, plt: 2, saw: 3, gap2: 3, islands: 4, wal: 5, combo: 5, stairs: 7, wal2: 9, mpl: 10, fsaw: 11, pad: 12, combo3: 13, orb: 15, msaw: 16, ceil: 18, zig: 19, bed: 20 };
